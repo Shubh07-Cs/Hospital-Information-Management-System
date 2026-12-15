@@ -1,0 +1,13 @@
+# Local run with Docker: `docker compose up --build`, then `docker compose exec app npm run db:seed`
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: hims, POSTGRES_PASSWORD: hims, POSTGRES_DB: hims }
+    ports: ["5432:5432"]
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://hims:hims@db:5432/hims
+      JWT_SECRET: docker-local-secret-change-me-32-characters
+    ports: ["3000:3000"]
+    depends_on: [db]
