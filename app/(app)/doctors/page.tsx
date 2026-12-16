@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, fieldErrors, inr } from "@/lib/client";
-import { Empty, ErrorBox, Field, Loading, Modal, PageHeader, Spinner, useToast } from "@/components/ui";
+import { Empty, ErrorBox, Field, Loading, Modal, PageHeader, Spinner, useToast, Icon } from "@/components/ui";
 import { Guard, useCan } from "@/components/shell";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -45,19 +45,19 @@ export default function Doctors() {
 
   return (
     <Guard perm="doctors.view">
-      <PageHeader title="Doctors" subtitle="Profiles, departments and OPD availability" actions={can("doctors.write") && <button className="btn-primary" onClick={() => open()}>+ Add doctor</button>} />
+      <PageHeader title="Doctors" subtitle="Profiles, departments and OPD availability" actions={can("doctors.write") && <button className="btn-primary" onClick={() => open()}><Icon name="add" size={18} />Add doctor</button>} />
       <div className="mb-4"><select className="input sm:w-64" value={dep} onChange={(e) => setDep(e.target.value)} aria-label="Department"><option value="">All departments</option>{deps.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
       {err ? <ErrorBox message={err} onRetry={load} /> : !rows ? <Loading /> : rows.length === 0 ? <div className="card"><Empty title="No doctors found" /></div> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((d) => (
             <div key={d.id} className={`card p-5 ${!d.active ? "opacity-60" : ""}`}>
               <div className="flex items-start justify-between">
-                <div><h3 className="font-semibold">{d.name}</h3><p className="text-sm text-brand-700">{d.department}</p><p className="text-xs text-slate-500">{d.speciality}</p></div>
-                {!d.active && <span className="rounded bg-slate-200 px-2 py-0.5 text-xs">Inactive</span>}
+                <div><h3 className="font-title text-title-md">{d.name}</h3><p className="text-sm text-primary">{d.department}</p><p className="text-xs text-on-surface-variant">{d.speciality}</p></div>
+                {!d.active && <span className="rounded bg-surface-container-high px-2 py-0.5 text-xs">Inactive</span>}
               </div>
-              <div className="mt-4 flex flex-wrap gap-1">{DAYS.map((x) => <span key={x} className={`rounded px-1.5 py-0.5 text-[11px] ${d.available_days.includes(x) ? "bg-brand-50 text-brand-700" : "bg-slate-50 text-slate-300"}`}>{x}</span>)}</div>
-              <p className="mt-2 text-sm text-slate-600">{d.slot_start}–{d.slot_end} · {d.slot_minutes} min slots</p>
-              <p className="text-sm text-slate-600">Fee {inr(d.consultation_fee)}{d.user_email && <span className="text-xs text-slate-400"> · login {d.user_email}</span>}</p>
+              <div className="mt-4 flex flex-wrap gap-1">{DAYS.map((x) => <span key={x} className={`rounded px-1.5 py-0.5 text-[11px] ${d.available_days.includes(x) ? "bg-surface-container-low text-primary" : "bg-surface-container-low text-outline-variant"}`}>{x}</span>)}</div>
+              <p className="mt-2 text-sm text-on-surface-variant">{d.slot_start}–{d.slot_end} · {d.slot_minutes} min slots</p>
+              <p className="text-sm text-on-surface-variant">Fee {inr(d.consultation_fee)}{d.user_email && <span className="text-xs text-outline"> · login {d.user_email}</span>}</p>
               {can("doctors.write") && <button className="btn-secondary btn-sm mt-4" onClick={() => open(d)}>Edit</button>}
             </div>
           ))}
@@ -73,13 +73,13 @@ export default function Doctors() {
           <Field label="Linked login (doctor user)" hint="Lets this doctor see their own appointments"><select className="input" value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value })}><option value="">None</option>{users.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.email})</option>)}</select></Field>
           <div className="sm:col-span-2"><Field label="Available days" error={fe.available_days}>
             <div className="flex flex-wrap gap-2">{DAYS.map((x) => (
-              <label key={x} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm ${f.available_days.includes(x) ? "border-brand-600 bg-brand-50 text-brand-700" : ""}`}>
+              <label key={x} className={`cursor-pointer rounded border px-3 py-1.5 text-sm ${f.available_days.includes(x) ? "border-primary bg-surface-container-low text-primary" : ""}`}>
                 <input type="checkbox" className="sr-only" checked={f.available_days.includes(x)} onChange={(e) => setF({ ...f, available_days: e.target.checked ? [...f.available_days, x] : f.available_days.filter((y: string) => y !== x) })} />{x}</label>))}</div></Field></div>
           <Field label="OPD start"><input type="time" className="input" value={f.slot_start} onChange={(e) => setF({ ...f, slot_start: e.target.value })} /></Field>
           <Field label="OPD end" error={fe.slot_end}><input type="time" className="input" value={f.slot_end} onChange={(e) => setF({ ...f, slot_end: e.target.value })} /></Field>
           <Field label="Slot length (minutes)"><select className="input" value={f.slot_minutes} onChange={(e) => setF({ ...f, slot_minutes: e.target.value })}>{[10, 15, 20, 30, 45, 60].map((m) => <option key={m}>{m}</option>)}</select></Field>
           <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Active (bookable)</label>
-          {formErr && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2">{formErr}</p>}
+          {formErr && <p role="alert" className="rounded bg-error-container/60 px-3 py-2 text-sm text-on-error-container sm:col-span-2">{formErr}</p>}
           <div className="flex justify-end gap-2 sm:col-span-2"><button type="button" className="btn-secondary" onClick={() => setEdit(null)}>Cancel</button><button className="btn-primary" disabled={saving}>{saving && <Spinner />}Save</button></div>
         </form>
       </Modal>

@@ -41,14 +41,14 @@ export default function Settings() {
       {err ? <ErrorBox message={err} onRetry={load} /> : !rates ? <Loading /> : (
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="card lg:col-span-2">
-            <div className="border-b px-4 py-3"><h2 className="font-semibold">Charge rate card</h2></div>
+            <div className="border-b px-4 py-3"><h2 className="font-title text-title-lg">Charge rate card</h2></div>
             <div className="overflow-x-auto"><table className="min-w-full divide-y">
-              <thead className="bg-slate-50"><tr><th className="th">Code</th><th className="th">Name</th><th className="th">Category</th><th className="th text-right">Rate</th><th className="th" /></tr></thead>
+              <thead className="bg-surface-container-low"><tr><th className="th">Code</th><th className="th">Name</th><th className="th">Category</th><th className="th text-right">Rate</th><th className="th" /></tr></thead>
               <tbody className="divide-y">{rates.map((r) => (
                 <tr key={r.id}><td className="td font-mono text-xs">{r.code}</td><td className="td">{r.name}</td><td className="td">{r.category}</td><td className="td text-right">{inr(r.rate)}</td>
-                  <td className="td text-right"><button className="btn-ghost btn-sm" onClick={() => setF({ code: r.code, name: r.name, category: r.category, rate: String(r.rate) })}>Edit</button><button className="btn-ghost btn-sm text-red-600" onClick={() => del(r)}>Delete</button></td></tr>))}</tbody>
+                  <td className="td text-right"><button className="btn-ghost btn-sm" onClick={() => setF({ code: r.code, name: r.name, category: r.category, rate: String(r.rate) })}>Edit</button><button className="btn-ghost btn-sm text-error" onClick={() => del(r)}>Delete</button></td></tr>))}</tbody>
             </table></div>
-            <form onSubmit={saveRate} noValidate className="grid gap-3 border-t bg-slate-50/60 p-4 sm:grid-cols-5">
+            <form onSubmit={saveRate} noValidate className="grid gap-3 border-t bg-surface-container-low/60 p-4 sm:grid-cols-5">
               <Field label="Code" error={fe.code}><input className="input" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
               <div className="sm:col-span-2"><Field label="Name" error={fe.name}><input className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field></div>
               <Field label="Category"><select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></Field>
@@ -57,7 +57,7 @@ export default function Settings() {
             </form>
           </section>
           <section className="card h-fit p-5">
-            <h2 className="mb-4 font-semibold">General</h2>
+            <h2 className="mb-4 font-title text-title-lg">General</h2>
             <form onSubmit={saveSettings} className="space-y-4">
               <Field label="Hospital name"><input className="input" value={s.hospital_name} onChange={(e) => setS({ ...s, hospital_name: e.target.value })} /></Field>
               <Field label="Default tax %" hint="Applied to new bills"><input type="number" min="0" max="100" step="0.5" className="input" value={s.tax_percent} onChange={(e) => setS({ ...s, tax_percent: e.target.value })} /></Field>

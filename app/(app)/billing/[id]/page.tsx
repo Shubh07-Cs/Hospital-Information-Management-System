@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, fieldErrors, fmtDate, fmtDateTime, inr } from "@/lib/client";
-import { Badge, ErrorBox, Field, Loading, PageHeader, Spinner, useConfirm, useToast } from "@/components/ui";
+import { Badge, ErrorBox, Field, Icon, Loading, PageHeader, Spinner, useConfirm, useToast } from "@/components/ui";
 import { Guard, useCan, useUser } from "@/components/shell";
 
 const CATS = ["Consultation", "Room/Bed", "Procedure", "Lab", "Pharmacy", "Other"];
@@ -82,9 +82,9 @@ export default function BillDetail() {
   return (
     <Guard perm="billing.view">
       <PageHeader back="/billing" title={`Bill ${b.bill_no}`}
-        subtitle={<span className="flex flex-wrap items-center gap-2">{b.patient_name} · {b.uhid} · {b.admission_no ? `IPD ${b.admission_no}` : "OPD"} <Badge value={b.payment_status} />{locked && <span className="text-xs text-slate-500">🔒 Finalised</span>}</span>}
+        subtitle={<span className="flex flex-wrap items-center gap-2">{b.patient_name} · {b.uhid} · {b.admission_no ? `IPD ${b.admission_no}` : "OPD"} <Badge value={b.payment_status} />{locked && <span className="text-xs text-on-surface-variant">🔒 Finalised</span>}</span>}
         actions={<>
-          <button className="btn-secondary" onClick={() => window.print()}>Print</button>
+          <Link className="btn-secondary" href={`/print/bill/${id}`}><Icon name="print" size={18} />Print invoice</Link>
           {b.admission_id && <Link className="btn-secondary" href={`/admissions/${b.admission_id}`}>Admission</Link>}
           <Link className="btn-secondary" href={`/patients/${b.patient_id}`}>Patient</Link>
         </>} />
@@ -93,29 +93,29 @@ export default function BillDetail() {
         <div className="space-y-6 lg:col-span-2">
           <section className="card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-              <h2 className="font-semibold">Charges</h2>
+              <h2 className="font-title text-title-lg">Charges</h2>
               {b.admission_id && !locked && can("billing.write") && (
                 <button className="btn-secondary btn-sm" onClick={bedCharges} disabled={busy === "bed"}>{busy === "bed" && <Spinner />}Calculate bed charges ({b.stay_days}d × {inr(b.daily_rate)})</button>)}
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y">
-                <thead className="bg-slate-50"><tr><th className="th">Category</th><th className="th">Description</th><th className="th text-right">Qty</th><th className="th text-right">Rate</th><th className="th text-right">Amount</th><th className="th" /></tr></thead>
+                <thead className="bg-surface-container-low"><tr><th className="th">Category</th><th className="th">Description</th><th className="th text-right">Qty</th><th className="th text-right">Rate</th><th className="th text-right">Amount</th><th className="th" /></tr></thead>
                 <tbody className="divide-y">
-                  {d.items.length === 0 ? <tr><td colSpan={6} className="td py-8 text-center text-slate-400">No charges yet. Add bed, procedure, lab or pharmacy charges below.</td></tr> :
+                  {d.items.length === 0 ? <tr><td colSpan={6} className="td py-8 text-center text-outline">No charges yet. Add bed, procedure, lab or pharmacy charges below.</td></tr> :
                     d.items.map((it: any) => (
                       <tr key={it.id}>
-                        <td className="td"><span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{it.category}</span></td>
-                        <td className="td">{it.description}<div className="text-xs text-slate-400">{it.added_by} · {fmtDate(it.created_at)}</div></td>
+                        <td className="td"><span className="rounded bg-surface-container px-1.5 py-0.5 text-xs">{it.category}</span></td>
+                        <td className="td">{it.description}<div className="text-xs text-outline">{it.added_by} · {fmtDate(it.created_at)}</div></td>
                         <td className="td text-right">{it.quantity}</td><td className="td text-right">{inr(it.unit_price)}</td>
                         <td className="td text-right font-medium">{inr(it.amount)}</td>
-                        <td className="td text-right">{!locked && can("billing.write") && <button className="btn-ghost btn-sm text-red-600" onClick={() => removeItem(it)} aria-label="Remove charge">✕</button>}</td>
+                        <td className="td text-right">{!locked && can("billing.write") && <button className="btn-ghost btn-sm text-error" onClick={() => removeItem(it)} aria-label="Remove charge">✕</button>}</td>
                       </tr>
                     ))}
                 </tbody>
               </table>
             </div>
             {canItems && (
-              <form onSubmit={addItem} noValidate className="grid gap-3 border-t bg-slate-50/60 p-4 sm:grid-cols-12">
+              <form onSubmit={addItem} noValidate className="grid gap-3 border-t bg-surface-container-low/60 p-4 sm:grid-cols-12">
                 <div className="sm:col-span-12"><Field label="Pick from rate card (optional)">
                   <select className="input" value={item.rate} onChange={(e) => {
                     const r = rates.find((x) => String(x.id) === e.target.value);
@@ -126,7 +126,7 @@ export default function BillDetail() {
                 <div className="sm:col-span-2"><Field label="Qty" error={ie.quantity}><input type="number" min="0.01" step="any" className="input" value={item.quantity} onChange={(e) => setItem({ ...item, quantity: e.target.value })} /></Field></div>
                 <div className="sm:col-span-3"><Field label="Rate (₹)" error={ie.unit_price}><input type="number" min="0" step="0.01" className="input" value={item.unit_price} onChange={(e) => setItem({ ...item, unit_price: e.target.value })} /></Field></div>
                 <div className="flex items-center justify-between sm:col-span-12">
-                  <span className="text-sm text-slate-500">Line amount: <b>{inr((Number(item.quantity) || 0) * (Number(item.unit_price) || 0))}</b></span>
+                  <span className="text-sm text-on-surface-variant">Line amount: <b>{inr((Number(item.quantity) || 0) * (Number(item.unit_price) || 0))}</b></span>
                   <button className="btn-primary" disabled={busy === "item"}>{busy === "item" && <Spinner />}Add charge</button>
                 </div>
               </form>
@@ -134,16 +134,16 @@ export default function BillDetail() {
           </section>
 
           <section className="card">
-            <div className="border-b px-4 py-3"><h2 className="font-semibold">Payments</h2></div>
-            {d.payments.length === 0 ? <p className="px-4 py-6 text-center text-sm text-slate-400">No payments recorded.</p> : (
+            <div className="border-b px-4 py-3"><h2 className="font-title text-title-lg">Payments</h2></div>
+            {d.payments.length === 0 ? <p className="px-4 py-6 text-center text-sm text-outline">No payments recorded.</p> : (
               <ul className="divide-y">{d.payments.map((p: any) => (
                 <li key={p.id} className="flex justify-between px-4 py-3 text-sm">
-                  <span><b>{p.mode}</b>{p.reference && <span className="text-slate-500"> · {p.reference}</span>}<div className="text-xs text-slate-400">{fmtDateTime(p.paid_at)} · {p.received_by_name}</div></span>
-                  <span className="font-semibold text-emerald-700">{inr(p.amount)}</span>
+                  <span><b>{p.mode}</b>{p.reference && <span className="text-on-surface-variant"> · {p.reference}</span>}<div className="text-xs text-outline">{fmtDateTime(p.paid_at)} · {p.received_by_name}</div></span>
+                  <span className="font-semibold text-success">{inr(p.amount)}</span>
                 </li>))}</ul>
             )}
             {can("payments.write") && Number(b.balance) > 0 && (
-              <form onSubmit={addPayment} noValidate className="grid gap-3 border-t bg-slate-50/60 p-4 sm:grid-cols-4">
+              <form onSubmit={addPayment} noValidate className="grid gap-3 border-t bg-surface-container-low/60 p-4 sm:grid-cols-4">
                 <Field label="Amount (₹)" error={pe.amount}><input type="number" min="0.01" step="0.01" className={`input ${pe.amount ? "input-error" : ""}`} value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} /></Field>
                 <Field label="Mode"><select className="input" value={pay.mode} onChange={(e) => setPay({ ...pay, mode: e.target.value })}>{MODES.map((m) => <option key={m}>{m}</option>)}</select></Field>
                 <Field label="Reference" error={pe.reference}><input className={`input ${pe.reference ? "input-error" : ""}`} value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} placeholder="Txn / claim no." /></Field>
@@ -157,14 +157,14 @@ export default function BillDetail() {
         </div>
 
         <aside className="card h-fit p-5 lg:sticky lg:top-6">
-          <h2 className="mb-4 font-semibold">Summary</h2>
+          <h2 className="mb-4 font-title text-title-lg">Summary</h2>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{inr(b.subtotal)}</dd></div>
             <div className="flex justify-between"><dt>Discount ({b.discount_percent}%)</dt><dd>− {inr(b.discount_amount)}</dd></div>
             <div className="flex justify-between"><dt>Tax ({b.tax_percent}%)</dt><dd>{inr(b.tax_amount)}</dd></div>
             <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Grand total</dt><dd>{inr(b.total)}</dd></div>
-            <div className="flex justify-between text-emerald-700"><dt>Paid</dt><dd>{inr(b.paid)}</dd></div>
-            <div className={`flex justify-between rounded-lg px-3 py-2 text-lg font-semibold ${Number(b.balance) > 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}><dt>Balance</dt><dd>{inr(b.balance)}</dd></div>
+            <div className="flex justify-between text-success"><dt>Paid</dt><dd>{inr(b.paid)}</dd></div>
+            <div className={`flex justify-between rounded px-3 py-2 text-lg font-semibold ${Number(b.balance) > 0 ? "bg-error-container/60 text-on-error-container" : "bg-success-container/40 text-success"}`}><dt>Balance</dt><dd>{inr(b.balance)}</dd></div>
           </dl>
           {can("billing.write") && !locked && (
             <div className="mt-5 grid grid-cols-2 gap-2 border-t pt-4">
@@ -173,7 +173,7 @@ export default function BillDetail() {
               <button className="btn-secondary col-span-2" onClick={saveAdj} disabled={busy === "adj"}>{busy === "adj" && <Spinner />}Apply</button>
             </div>
           )}
-          {b.admission_id && <p className="mt-4 text-xs text-slate-500">Admitted {fmtDateTime(b.admitted_at)} · {b.ward_name} / {b.bed_number}{b.discharged_at && <> · Discharged {fmtDateTime(b.discharged_at)}</>}</p>}
+          {b.admission_id && <p className="mt-4 text-xs text-on-surface-variant">Admitted {fmtDateTime(b.admitted_at)} · {b.ward_name} / {b.bed_number}{b.discharged_at && <> · Discharged {fmtDateTime(b.discharged_at)}</>}</p>}
         </aside>
       </div>
       {dialog}

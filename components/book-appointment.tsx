@@ -63,20 +63,20 @@ export function BookAppointment({ initialPatientId, onDone, onCancel }: { initia
         <Field label="Date" required error={errors.appointment_date}><input type="date" className="input" min={todayISO()} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
       </div>
       <Field label="Time slot" required error={errors.slot_time}>
-        {!doctorId ? <p className="text-sm text-slate-400">Select a doctor and date to see slots.</p> :
-          !slots ? <p className="text-sm text-slate-400"><Spinner /> Loading slots…</p> :
-          !slots.available ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">Doctor is not available on {slots.day}. Choose another date.</p> :
+        {!doctorId ? <p className="text-sm text-outline">Select a doctor and date to see slots.</p> :
+          !slots ? <p className="text-sm text-outline"><Spinner /> Loading slots…</p> :
+          !slots.available ? <p className="rounded bg-warning-container/50 px-3 py-2 text-sm text-on-warning-container">Doctor is not available on {slots.day}. Choose another date.</p> :
           <div className="grid max-h-48 grid-cols-4 gap-1.5 overflow-y-auto sm:grid-cols-6">
             {slots.slots.map((s) => (
               <button type="button" key={s.time} disabled={s.booked} onClick={() => setSlot(s.time)} title={s.booked ? "Already booked" : "Available"}
-                className={`rounded-md border px-2 py-1.5 text-xs font-medium transition ${s.booked ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through" : slot === s.time ? "border-brand-600 bg-brand-600 text-white" : "border-slate-300 hover:border-brand-500"}`}>
+                className={`rounded-md border px-2 py-1.5 text-xs font-medium transition ${s.booked ? "cursor-not-allowed border-outline-variant bg-surface-container text-outline line-through" : slot === s.time ? "border-primary bg-primary text-white" : "border-outline-variant hover:border-primary"}`}>
                 {s.time}
               </button>
             ))}
           </div>}
       </Field>
       <Field label="Reason for visit"><input className="input" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Fever for 3 days" /></Field>
-      {formErr && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formErr}</p>}
+      {formErr && <p role="alert" className="rounded bg-error-container/60 px-3 py-2 text-sm text-on-error-container">{formErr}</p>}
       <div className="flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={onCancel}>Cancel</button>
         <button className="btn-primary" disabled={saving}>{saving && <Spinner />}Book appointment</button></div>
     </form>

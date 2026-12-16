@@ -95,7 +95,7 @@ async function main() {
       ["OTH-NURS", "Nursing Charges (per day)", "Other", 400],
     ];
     for (const r of rates) await c.query("INSERT INTO charge_rates (code,name,category,rate) VALUES ($1,$2,$3,$4)", r);
-    await c.query("INSERT INTO settings (key,value) VALUES ('tax_percent','5'), ('hospital_name','CityCare Hospital (Demo)')");
+    await c.query("INSERT INTO settings (key,value) VALUES ('tax_percent','5'), ('hospital_name','Mercy Care Hospital (Demo)')");
 
     // Fictional demo patients
     const patients: [string, number, string, string, string][] = [

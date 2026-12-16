@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, fieldErrors, fmtDate, fmtDateTime } from "@/lib/client";
-import { Badge, ErrorBox, Field, Loading, PageHeader, Spinner, useConfirm, useToast } from "@/components/ui";
+import { Badge, ErrorBox, Field, Loading, PageHeader, Spinner, useConfirm, useToast, Icon } from "@/components/ui";
 import { Guard, useCan } from "@/components/shell";
 
 type Rx = { medicine: string; dosage: string; frequency: string; duration: string; instructions: string };
@@ -76,18 +76,18 @@ export default function Consultation() {
           {completed && can("admissions.write") && <Link className="btn-primary" href={`/admissions?admit=1&patient=${a.patient_id}&doctor=${a.doctor_id}`}>Admit patient (IPD)</Link>}
         </>} />
 
-      {billId && <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Visit completed. OPD bill generated — {can("billing.view") ? <Link className="font-medium underline" href={`/billing/${billId}`}>view bill</Link> : "sent to billing"}.</div>}
-      {a.status === "Cancelled" && <div className="mb-4 rounded-lg bg-slate-100 px-4 py-3 text-sm text-slate-600">This appointment was cancelled.</div>}
+      {billId && <div className="mb-4 rounded border border-success/30 bg-success-container/40 px-4 py-3 text-sm text-on-success-container">Visit completed. OPD bill generated — {can("billing.view") ? <Link className="font-medium underline" href={`/billing/${billId}`}>view bill</Link> : "sent to billing"}.</div>}
+      {a.status === "Cancelled" && <div className="mb-4 rounded bg-surface-container px-4 py-3 text-sm text-on-surface-variant">This appointment was cancelled.</div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <aside className="card h-fit p-5 text-sm">
-          <h2 className="mb-3 font-semibold">Patient</h2>
+          <h2 className="mb-3 font-title text-title-lg">Patient</h2>
           <p className="font-medium">{a.patient_name}</p>
-          <p className="text-slate-500">{a.age ?? "—"} yrs · {a.gender} · Blood {a.blood_group || "—"}</p>
-          <p className="text-slate-500">{a.phone}</p>
-          <h3 className="mb-1 mt-4 text-xs font-semibold uppercase text-slate-500">Reason for visit</h3>
+          <p className="text-on-surface-variant">{a.age ?? "—"} yrs · {a.gender} · Blood {a.blood_group || "—"}</p>
+          <p className="text-on-surface-variant">{a.phone}</p>
+          <h3 className="mb-1 mt-4 text-xs font-title text-title-md uppercase text-on-surface-variant">Reason for visit</h3>
           <p>{a.reason || "—"}</p>
-          {meta && <p className="mt-4 text-xs text-slate-400">Last updated {fmtDateTime(meta.updated_at)}</p>}
+          {meta && <p className="mt-4 text-xs text-outline">Last updated {fmtDateTime(meta.updated_at)}</p>}
         </aside>
 
         <section className="card p-5 lg:col-span-2">
@@ -100,18 +100,18 @@ export default function Consultation() {
             </div>
             <div>
               <div className="mb-2 flex items-center justify-between"><span className="label mb-0">Prescription</span>
-                {editable && <button type="button" className="btn-secondary btn-sm" onClick={() => setRx([...rx, blankRx()])}>+ Add medicine</button>}</div>
-              {rx.length === 0 ? <p className="rounded-lg border border-dashed p-4 text-center text-sm text-slate-400">No medicines added</p> : (
+                {editable && <button type="button" className="btn-secondary btn-sm" onClick={() => setRx([...rx, blankRx()])}><Icon name="add" size={18} />Add medicine</button>}</div>
+              {rx.length === 0 ? <p className="rounded border border-dashed p-4 text-center text-sm text-outline">No medicines added</p> : (
                 <div className="space-y-2">
                   {rx.map((r, i) => (
-                    <div key={i} className="grid grid-cols-2 gap-2 rounded-lg border p-2 sm:grid-cols-12">
+                    <div key={i} className="grid grid-cols-2 gap-2 rounded border p-2 sm:grid-cols-12">
                       <input className={`input sm:col-span-4 ${errors[`rx${i}`] ? "input-error" : ""}`} placeholder="Medicine *" aria-label="Medicine" value={r.medicine} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, medicine: e.target.value } : x))} />
                       <input className="input sm:col-span-2" placeholder="Dosage" aria-label="Dosage" value={r.dosage} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, dosage: e.target.value } : x))} />
                       <input className="input sm:col-span-2" placeholder="Frequency" aria-label="Frequency" value={r.frequency} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, frequency: e.target.value } : x))} />
                       <input className="input sm:col-span-2" placeholder="Duration" aria-label="Duration" value={r.duration} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, duration: e.target.value } : x))} />
                       <div className="flex gap-1 sm:col-span-2">
                         <input className="input" placeholder="Notes" aria-label="Instructions" value={r.instructions} onChange={(e) => setRx(rx.map((x, j) => j === i ? { ...x, instructions: e.target.value } : x))} />
-                        {editable && <button type="button" className="btn-ghost btn-sm text-red-600" aria-label="Remove medicine" onClick={() => setRx(rx.filter((_, j) => j !== i))}>✕</button>}
+                        {editable && <button type="button" className="btn-ghost btn-sm text-error" aria-label="Remove medicine" onClick={() => setRx(rx.filter((_, j) => j !== i))}>✕</button>}
                       </div>
                     </div>
                   ))}
@@ -124,7 +124,7 @@ export default function Consultation() {
               <button className="btn-secondary" disabled={!!saving} onClick={() => save(false)}>{saving === "save" && <Spinner />}Save draft</button>
               {!completed && <button className="btn-primary" disabled={!!saving} onClick={() => save(true)}>{saving === "complete" && <Spinner />}Save & complete visit</button>}
             </div>
-          ) : !can("consultation.write") && <p className="mt-4 text-xs text-slate-400">Read-only: only doctors can record consultations.</p>}
+          ) : !can("consultation.write") && <p className="mt-4 text-xs text-outline">Read-only: only doctors can record consultations.</p>}
         </section>
       </div>
       {dialog}

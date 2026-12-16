@@ -22,12 +22,12 @@ export default function Audit() {
         </div>
         {err ? <div className="p-4"><ErrorBox message={err} onRetry={load} /></div> : !rows ? <Loading /> : rows.length === 0 ? <Empty title="No entries" /> : (
           <div className="overflow-x-auto"><table className="min-w-full divide-y">
-            <thead className="bg-slate-50"><tr><th className="th">When</th><th className="th">User</th><th className="th">Action</th><th className="th">Entity</th><th className="th">Details</th></tr></thead>
+            <thead className="bg-surface-container-low"><tr><th className="th">When</th><th className="th">User</th><th className="th">Action</th><th className="th">Entity</th><th className="th">Details</th></tr></thead>
             <tbody className="divide-y">{rows.map((l) => (
-              <tr key={l.id} className={l.action === "DISCHARGE_OVERRIDE" ? "bg-amber-50" : ""}>
-                <td className="td whitespace-nowrap">{fmtDateTime(l.created_at)}</td><td className="td">{l.user_name}<div className="text-xs text-slate-500">{l.role}</div></td>
+              <tr key={l.id} className={l.action === "DISCHARGE_OVERRIDE" ? "bg-warning-container/50" : ""}>
+                <td className="td whitespace-nowrap">{fmtDateTime(l.created_at)}</td><td className="td">{l.user_name}<div className="text-xs text-on-surface-variant">{l.role}</div></td>
                 <td className="td font-mono text-xs">{l.action}</td><td className="td">{l.entity} #{l.entity_id ?? "—"}</td>
-                <td className="td max-w-md truncate font-mono text-xs text-slate-500" title={l.details ? JSON.stringify(l.details) : ""}>{l.details ? JSON.stringify(l.details) : "—"}</td>
+                <td className="td max-w-md truncate font-mono text-xs text-on-surface-variant" title={l.details ? JSON.stringify(l.details) : ""}>{l.details ? JSON.stringify(l.details) : "—"}</td>
               </tr>))}</tbody>
           </table></div>
         )}

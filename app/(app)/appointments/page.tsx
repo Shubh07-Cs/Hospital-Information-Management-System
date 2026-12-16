@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { api, fmtDate, todayISO } from "@/lib/client";
-import { Badge, Empty, ErrorBox, Loading, Modal, PageHeader, SearchBox, useConfirm, useDebounced, useToast } from "@/components/ui";
+import { Badge, Empty, ErrorBox, Loading, Modal, PageHeader, SearchBox, useConfirm, useDebounced, useToast, Icon } from "@/components/ui";
 import { BookAppointment } from "@/components/book-appointment";
 import { Guard, useCan, useUser } from "@/components/shell";
 
@@ -39,7 +39,7 @@ function Inner() {
   return (
     <Guard perm="appointments.view">
       <PageHeader title="Appointments (OPD)" subtitle={user.role === "DOCTOR" ? "Your assigned appointments" : "Book and track outpatient visits"}
-        actions={can("appointments.write") && <button className="btn-primary" onClick={() => setBook(true)}>+ Book appointment</button>} />
+        actions={can("appointments.write") && <button className="btn-primary" onClick={() => setBook(true)}><Icon name="add" size={18} />Book appointment</button>} />
       <div className="card">
         <div className="flex flex-col gap-2 border-b p-4 sm:flex-row sm:flex-wrap sm:items-center">
           <SearchBox value={q} onChange={setQ} placeholder="Patient name, UHID, phone…" />
@@ -54,19 +54,19 @@ function Inner() {
         {err ? <div className="p-4"><ErrorBox message={err} onRetry={load} /></div> : !rows ? <Loading /> : rows.length === 0 ? <Empty title="No appointments found" hint="Adjust the filters or book a new appointment." /> : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y">
-              <thead className="bg-slate-50"><tr><th className="th">Date / Time</th><th className="th">Patient</th><th className="th">Doctor</th><th className="th">Reason</th><th className="th">Status</th><th className="th text-right">Actions</th></tr></thead>
+              <thead className="bg-surface-container-low"><tr><th className="th">Date / Time</th><th className="th">Patient</th><th className="th">Doctor</th><th className="th">Reason</th><th className="th">Status</th><th className="th text-right">Actions</th></tr></thead>
               <tbody className="divide-y">
                 {rows.map((a) => (
-                  <tr key={a.id} className="hover:bg-slate-50">
-                    <td className="td whitespace-nowrap">{fmtDate(a.appointment_date)}<div className="font-mono text-xs text-slate-500">{a.slot_time}</div></td>
-                    <td className="td"><Link href={`/patients/${a.patient_id}`} className="font-medium hover:underline">{a.patient_name}</Link><div className="text-xs text-slate-500">{a.uhid}</div></td>
-                    <td className="td">{a.doctor_name}<div className="text-xs text-slate-500">{a.department}</div></td>
+                  <tr key={a.id} className="hover:bg-surface-container-low">
+                    <td className="td whitespace-nowrap">{fmtDate(a.appointment_date)}<div className="font-mono text-xs text-on-surface-variant">{a.slot_time}</div></td>
+                    <td className="td"><Link href={`/patients/${a.patient_id}`} className="font-medium hover:underline">{a.patient_name}</Link><div className="text-xs text-on-surface-variant">{a.uhid}</div></td>
+                    <td className="td">{a.doctor_name}<div className="text-xs text-on-surface-variant">{a.department}</div></td>
                     <td className="td max-w-[200px] truncate">{a.reason || "—"}</td>
                     <td className="td"><Badge value={a.status} /></td>
                     <td className="td">
                       <div className="flex justify-end gap-1.5">
                         {(NEXT[a.status] || []).filter((s) => can("appointments.write") || (s === "Checked-in" && can("consultation.write"))).map((s) => (
-                          <button key={s} className={s === "Cancelled" ? "btn-ghost btn-sm text-red-600" : "btn-secondary btn-sm"} onClick={() => changeStatus(a, s)}>{s === "Cancelled" ? "Cancel" : s === "Checked-in" ? "Check in" : "Confirm"}</button>
+                          <button key={s} className={s === "Cancelled" ? "btn-ghost btn-sm text-error" : "btn-secondary btn-sm"} onClick={() => changeStatus(a, s)}>{s === "Cancelled" ? "Cancel" : s === "Checked-in" ? "Check in" : "Confirm"}</button>
                         ))}
                         <Link href={`/appointments/${a.id}`} className="btn-primary btn-sm">{can("consultation.write") && a.status !== "Completed" && a.status !== "Cancelled" ? "Consult" : "Open"}</Link>
                       </div>

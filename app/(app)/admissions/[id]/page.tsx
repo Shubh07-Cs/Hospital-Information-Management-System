@@ -63,33 +63,33 @@ export default function AdmissionDetail() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card p-5 lg:col-span-2">
-          <h2 className="mb-4 font-semibold">Admission details</h2>
+          <h2 className="mb-4 font-title text-title-lg">Admission details</h2>
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             {[
               ["Admitted on", fmtDateTime(a.admitted_at)], ["Length of stay", `${a.days} day(s)`], ["Attending doctor", a.doctor_name],
               ["Department", a.department], ["Ward", `${a.ward_name} (${inr(a.daily_rate)}/day)`], ["Bed", <span key="b" className="flex items-center gap-2">{a.bed_number} <Badge value={a.bed_status} /></span>],
-            ].map(([k, v], i) => <div key={i}><dt className="text-xs text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
-            <div className="col-span-2 sm:col-span-3"><dt className="text-xs text-slate-500">Reason for admission</dt><dd>{a.reason}</dd></div>
+            ].map(([k, v], i) => <div key={i}><dt className="text-xs text-on-surface-variant">{k}</dt><dd className="font-medium">{v}</dd></div>)}
+            <div className="col-span-2 sm:col-span-3"><dt className="text-xs text-on-surface-variant">Reason for admission</dt><dd>{a.reason}</dd></div>
           </dl>
           {ds && (
-            <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-sm">
-              <h3 className="mb-2 font-semibold text-emerald-800">Discharge summary</h3>
+            <div className="mt-6 rounded-md border border-success/30 bg-success-container/30 p-4 text-sm">
+              <h3 className="mb-2 font-title text-title-md text-on-success-container">Discharge summary</h3>
               <dl className="grid gap-2 sm:grid-cols-2">
-                <div><dt className="text-xs text-slate-500">Discharged</dt><dd>{fmtDateTime(ds.discharged_at)} by {ds.discharged_by_name}</dd></div>
-                <div><dt className="text-xs text-slate-500">Final status</dt><dd>{ds.final_status}</dd></div>
-                <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Diagnosis</dt><dd>{ds.diagnosis}</dd></div>
-                <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Summary</dt><dd className="whitespace-pre-wrap">{ds.summary}</dd></div>
-                {ds.advice && <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Advice</dt><dd>{ds.advice}</dd></div>}
-                {ds.follow_up_date && <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Follow-up</dt><dd>{fmtDate(ds.follow_up_date)} {ds.follow_up_notes}</dd></div>}
+                <div><dt className="text-xs text-on-surface-variant">Discharged</dt><dd>{fmtDateTime(ds.discharged_at)} by {ds.discharged_by_name}</dd></div>
+                <div><dt className="text-xs text-on-surface-variant">Final status</dt><dd>{ds.final_status}</dd></div>
+                <div className="sm:col-span-2"><dt className="text-xs text-on-surface-variant">Diagnosis</dt><dd>{ds.diagnosis}</dd></div>
+                <div className="sm:col-span-2"><dt className="text-xs text-on-surface-variant">Summary</dt><dd className="whitespace-pre-wrap">{ds.summary}</dd></div>
+                {ds.advice && <div className="sm:col-span-2"><dt className="text-xs text-on-surface-variant">Advice</dt><dd>{ds.advice}</dd></div>}
+                {ds.follow_up_date && <div className="sm:col-span-2"><dt className="text-xs text-on-surface-variant">Follow-up</dt><dd>{fmtDate(ds.follow_up_date)} {ds.follow_up_notes}</dd></div>}
               </dl>
-              {ds.override_used && <p className="mt-3 rounded-lg bg-amber-100 px-3 py-2 text-amber-900">⚠ Discharged via Admin override with {inr(ds.balance_at_discharge)} outstanding. Reason: {ds.override_reason}</p>}
+              {ds.override_used && <p className="mt-3 rounded bg-warning-container px-3 py-2 text-on-warning-container">⚠ Discharged via Admin override with {inr(ds.balance_at_discharge)} outstanding. Reason: {ds.override_reason}</p>}
             </div>
           )}
         </section>
 
         <section className="card h-fit p-5">
-          <h2 className="mb-3 font-semibold">Bill summary</h2>
-          {!bill ? <p className="text-sm text-slate-500">No bill.</p> : (
+          <h2 className="mb-3 font-title text-title-lg">Bill summary</h2>
+          {!bill ? <p className="text-sm text-on-surface-variant">No bill.</p> : (
             <>
               <div className="mb-3 flex items-center justify-between"><span className="font-mono text-xs">{bill.bill_no}</span><Badge value={bill.payment_status} /></div>
               <dl className="space-y-1.5 text-sm">
@@ -97,8 +97,8 @@ export default function AdmissionDetail() {
                 <div className="flex justify-between"><dt>Discount</dt><dd>− {inr(bill.discount_amount)}</dd></div>
                 <div className="flex justify-between"><dt>Tax</dt><dd>{inr(bill.tax_amount)}</dd></div>
                 <div className="flex justify-between border-t pt-1.5 font-semibold"><dt>Grand total</dt><dd>{inr(bill.total)}</dd></div>
-                <div className="flex justify-between text-emerald-700"><dt>Paid</dt><dd>{inr(bill.paid)}</dd></div>
-                <div className={`flex justify-between text-base font-semibold ${balance > 0 ? "text-rose-600" : "text-emerald-700"}`}><dt>Outstanding</dt><dd>{inr(balance)}</dd></div>
+                <div className="flex justify-between text-success"><dt>Paid</dt><dd>{inr(bill.paid)}</dd></div>
+                <div className={`flex justify-between text-base font-semibold ${balance > 0 ? "text-error" : "text-success"}`}><dt>Outstanding</dt><dd>{inr(balance)}</dd></div>
               </dl>
               {can("billing.view") && <Link href={`/billing/${bill.id}`} className="btn-secondary mt-4 w-full">{a.status === "Admitted" && can("billing.write") ? "Add charges / record payment" : "View bill"}</Link>}
             </>
@@ -107,10 +107,10 @@ export default function AdmissionDetail() {
       </div>
 
       <Modal open={open} title="Discharge patient" onClose={() => setOpen(false)} wide>
-        <div className={`mb-4 rounded-lg px-4 py-3 text-sm ${blocked ? "border border-rose-200 bg-rose-50 text-rose-800" : "border border-emerald-200 bg-emerald-50 text-emerald-800"}`}>
+        <div className={`mb-4 rounded px-4 py-3 text-sm ${blocked ? "border border-error/30 bg-error-container/60 text-on-error-container" : "border border-success/30 bg-success-container/40 text-on-success-container"}`}>
           <div className="flex flex-wrap justify-between gap-2"><span>Final bill {bill?.bill_no}: <b>{inr(bill?.total)}</b> · Paid {inr(bill?.paid)}</span><b>Outstanding: {inr(balance)}</b></div>
           {blocked ? <p className="mt-1">Discharge is blocked until the bill is settled. {can("billing.view") && <Link href={`/billing/${bill.id}`} className="font-medium underline">Go to bill</Link>}</p>
-            : Number(bill?.total) === 0 ? <p className="mt-1 text-amber-800">The bill has no charges yet — add bed charges first.</p> : <p className="mt-1">Bill is fully settled. Discharge can be finalised.</p>}
+            : Number(bill?.total) === 0 ? <p className="mt-1 text-on-warning-container">The bill has no charges yet — add bed charges first.</p> : <p className="mt-1">Bill is fully settled. Discharge can be finalised.</p>}
         </div>
         <form onSubmit={discharge} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -124,12 +124,12 @@ export default function AdmissionDetail() {
             <Field label="Release bed to" hint="Bed becomes allocatable when Available"><select className="input" value={f.bed_after} onChange={(e) => setF({ ...f, bed_after: e.target.value })}><option>Available</option><option>Cleaning</option></select></Field>
           </div>
           {blocked && can("discharge.override") && (
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-              <label className="flex items-center gap-2 text-sm font-medium text-amber-900"><input type="checkbox" checked={f.override} onChange={(e) => setF({ ...f, override: e.target.checked })} /> Admin override: discharge with pending dues (audited)</label>
+            <div className="rounded border border-warning/40 bg-warning-container/50 p-4">
+              <label className="flex items-center gap-2 text-sm font-medium text-on-warning-container"><input type="checkbox" checked={f.override} onChange={(e) => setF({ ...f, override: e.target.checked })} /> Admin override: discharge with pending dues (audited)</label>
               {f.override && <div className="mt-3"><Field label="Override reason" required error={errors.override_reason}><textarea rows={2} className={`input ${errors.override_reason ? "input-error" : ""}`} value={f.override_reason} onChange={(e) => setF({ ...f, override_reason: e.target.value })} placeholder="e.g. Insurance claim approved, settlement pending from TPA" /></Field></div>}
             </div>
           )}
-          {formErr && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formErr}</p>}
+          {formErr && <p role="alert" className="rounded bg-error-container/60 px-3 py-2 text-sm text-on-error-container">{formErr}</p>}
           <div className="flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={() => setOpen(false)}>Cancel</button>
             <button className={blocked && f.override ? "btn-danger" : "btn-primary"} disabled={saving}>{saving && <Spinner />}{blocked && f.override ? "Override & discharge" : "Finalise discharge"}</button></div>
         </form>

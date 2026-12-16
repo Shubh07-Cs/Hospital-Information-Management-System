@@ -3,12 +3,9 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api, fieldErrors, inr } from "@/lib/client";
-import { Badge, ErrorBox, Field, Loading, Modal, PageHeader, Spinner, useConfirm, useToast } from "@/components/ui";
+import { Badge, Empty, ErrorBox, Field, Icon, Loading, Modal, PageHeader, Spinner, useConfirm, useToast } from "@/components/ui";
 import { Guard, useCan } from "@/components/shell";
 
-const STYLE: Record<string, string> = {
-  Available: "border-emerald-300 bg-emerald-50", Occupied: "border-rose-300 bg-rose-50", Cleaning: "border-amber-300 bg-amber-50", Maintenance: "border-slate-300 bg-slate-100",
-};
 
 function Inner() {
   const can = useCan();
@@ -44,34 +41,43 @@ function Inner() {
   }
 
   const byWard = wards.map((w) => ({ ...w, beds: (beds || []).filter((b) => b.ward_id === w.id) })).filter((w) => w.beds.length || !status);
+  const counts: Record<string, number> = {};
+  for (const b of beds || []) counts[b.status] = (counts[b.status] || 0) + 1;
   return (
     <Guard perm="beds.view">
-      <PageHeader title="Wards & Beds" subtitle="Live bed status. Occupied beds are set by admission and released by discharge."
-        actions={can("wards.write") && <><button className="btn-secondary" onClick={() => setModal("ward")}>+ Ward</button><button className="btn-primary" onClick={() => setModal("bed")}>+ Bed</button></>} />
-      <div className="mb-4 flex flex-wrap gap-2">
+      <PageHeader title="Wards & Beds" subtitle="Occupied beds open the admission. Other beds allow status updates."
+        actions={can("wards.write") && <><button className="btn-secondary" onClick={() => setModal("ward")}><Icon name="add" size={18} />Add ward</button><button className="btn-primary" onClick={() => setModal("bed")}><Icon name="add" size={18} />Add bed</button></>} />
+      <div className="card mb-6 flex flex-wrap gap-2 p-4">
         {["", "Available", "Occupied", "Cleaning", "Maintenance"].map((s) => (
-          <button key={s} onClick={() => setStatus(s)} className={`rounded-full border px-3 py-1 text-sm ${status === s ? "border-slate-900 bg-slate-900 text-white" : "bg-white text-slate-600"}`}>{s || "All beds"}</button>))}
+          <button key={s} onClick={() => setStatus(s)} className={`chip ${status === s ? "chip-on" : "chip-off"}`}>
+            {s || "All"}{!status && s && counts[s] ? <span className="ml-1.5 opacity-70">{counts[s]}</span> : null}
+          </button>))}
       </div>
-      {err ? <ErrorBox message={err} onRetry={load} /> : !beds ? <Loading /> : (
-        <div className="space-y-6">
+      {err ? <ErrorBox message={err} onRetry={load} /> : !beds ? <Loading /> : byWard.length === 0 ? <div className="card"><Empty icon="bed" title="No beds match this filter" /></div> : (
+        <div className="flex flex-col gap-6">
           {byWard.map((w) => (
-            <section key={w.id} className="card p-4">
-              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-semibold">{w.name} <span className="text-sm font-normal text-slate-500">· {w.type} · {w.floor} · {inr(w.daily_rate)}/day</span></h2>
-                <span className="text-sm text-slate-500">{w.available} available · {w.occupied} occupied · {w.total_beds} total</span>
+            <section key={w.id} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-title text-title-lg">{w.name} <span className="font-body text-body-md text-on-surface-variant">• {w.type}{w.floor ? ` • ${w.floor}` : ""} • {inr(w.daily_rate)}/day</span></h2>
+                <span className="font-body text-body-sm text-on-surface-variant"><span className="text-success">{w.available} available</span> • {w.occupied} occupied • {w.total_beds} total</span>
               </div>
-              {w.beds.length === 0 ? <p className="text-sm text-slate-400">No beds match this filter.</p> : (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-                  {w.beds.map((b: any) => (
-                    <div key={b.id} className={`rounded-xl border-2 p-3 ${STYLE[b.status]}`}>
-                      <div className="flex items-center justify-between"><span className="font-semibold">{b.bed_number}</span><Badge value={b.status} /></div>
-                      {b.status === "Occupied" ? (
-                        <Link href={`/admissions/${b.admission_id}`} className="mt-2 block text-xs hover:underline"><span className="font-medium">{b.patient_name}</span><br /><span className="text-slate-500">{b.uhid} · {b.admission_no}</span></Link>
-                      ) : can("beds.write") ? (
-                        <select aria-label={`Set status of ${b.bed_number}`} className="mt-2 w-full rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs" value={b.status} onChange={(e) => setBedStatus(b, e.target.value)}>
+              {w.beds.length === 0 ? <p className="font-body text-body-md text-on-surface-variant">No beds match this filter.</p> : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {w.beds.map((b: any) => b.status === "Occupied" ? (
+                    <Link key={b.id} href={`/admissions/${b.admission_id}`} className="flex flex-col gap-1 rounded-md border bg-surface-container-low p-4 transition-colors hover:border-primary">
+                      <div className="flex items-center justify-between"><span className="font-mono text-body-md font-medium">{b.bed_number}</span><Badge value={b.status} /></div>
+                      <span className="truncate font-title text-title-md">{b.patient_name}</span>
+                      <span className="font-mono text-body-sm text-on-surface-variant">{b.uhid} • {b.admission_no}</span>
+                      <span className="mt-1 inline-flex items-center gap-1 font-body text-body-sm text-primary">Open admission <Icon name="arrow_forward" size={14} /></span>
+                    </Link>
+                  ) : (
+                    <div key={b.id} className="flex flex-col gap-2 rounded-md border bg-surface-container-lowest p-4">
+                      <div className="flex items-center justify-between"><span className="font-mono text-body-md font-medium">{b.bed_number}</span><Badge value={b.status} /></div>
+                      {can("beds.write") ? (
+                        <select aria-label={`Change status for ${b.bed_number}`} className="input py-1.5" value={b.status} onChange={(e) => setBedStatus(b, e.target.value)}>
                           <option>Available</option><option>Cleaning</option><option>Maintenance</option>
                         </select>
-                      ) : <p className="mt-2 text-xs text-slate-500">{b.status === "Available" ? "Ready" : "Unavailable"}</p>}
+                      ) : <p className="font-body text-body-sm text-on-surface-variant">{b.status === "Available" ? "Ready to allocate" : "Not allocatable"}</p>}
                     </div>
                   ))}
                 </div>
@@ -93,7 +99,7 @@ function Inner() {
             <Field label="Ward" required error={fe.ward_id}><select className="input" value={bf.ward_id} onChange={(e) => setBf({ ...bf, ward_id: e.target.value })}><option value="">Select…</option>{wards.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></Field>
             <Field label="Bed number" required error={fe.bed_number}><input className="input" value={bf.bed_number} onChange={(e) => setBf({ ...bf, bed_number: e.target.value })} placeholder="e.g. GWA-09" /></Field>
           </>}
-          {formErr && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formErr}</p>}
+          {formErr && <p role="alert" className="rounded bg-error-container/60 px-3 py-2 text-sm text-on-error-container">{formErr}</p>}
           <div className="flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={() => setModal("")}>Cancel</button><button className="btn-primary" disabled={saving}>{saving && <Spinner />}Save</button></div>
         </form>
       </Modal>

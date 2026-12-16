@@ -14,6 +14,7 @@ A responsive, role-aware web application covering the full patient journey:
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 3 | One deployable app, fast responsive UI |
+| Design | "Mercy Care" design system from Google Stitch: Material-style tokens, Red Hat Display / Commissioner / Reddit Mono, Material Symbols | Fonts and icons are **self-hosted** (works offline; icon font subset to ~50 KB via `scripts/subset-icons.py`) |
 | Backend | Next.js Route Handlers (`app/api/**`) | REST API in the same project; no CORS, one URL |
 | Database | PostgreSQL (Neon / Supabase / any) via `pg` | Relational data, real transactions, partial unique indexes |
 | Auth | bcrypt password hashes + signed JWT (HS256, `jose`) in an **httpOnly** cookie | Stateless, secure-by-default sessions |
@@ -47,6 +48,12 @@ Roles are enforced **on the server** in every API route (`lib/permissions.ts` is
 8. **Release bed**: the admission shows **Discharged** and the bed returns to **Available** (or Cleaning, if chosen).
 
 The seed data includes one inpatient with a partially paid bill so the blocked-discharge and override rules can be tried immediately.
+
+## UI highlights
+
+- Light clinical console with role-filtered sidebar (admin section), sticky page header with contextual actions, and responsive mobile drawer.
+- One-tap demo sign-in. Each role lands on its main screen: Doctor goes to today's OPD, Nurse to the bed board, Billing and Lab to bills.
+- Live bed board with status chips and counts, a slot-grid appointment booking flow, and a printable invoice at `/print/bill/:id`.
 
 ## Business rules and data integrity
 

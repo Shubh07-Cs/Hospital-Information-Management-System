@@ -39,7 +39,7 @@ export default function PatientProfile() {
   return (
     <Guard perm="patients.view">
       <PageHeader back="/patients" title={p.full_name}
-        subtitle={<span className="flex flex-wrap items-center gap-2"><span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-xs text-white">{p.uhid}</span>
+        subtitle={<span className="flex flex-wrap items-center gap-2"><span className="rounded-sm bg-primary px-2 py-0.5 font-mono text-body-sm text-on-primary">{p.uhid}</span>
           {active && <Badge value="Admitted" />}</span>}
         actions={<>
           {can("patients.write") && <button className="btn-secondary" onClick={() => setEdit(true)}>Edit details</button>}
@@ -48,19 +48,19 @@ export default function PatientProfile() {
           {active && <Link className="btn-primary" href={`/admissions/${active.id}`}>Open admission</Link>}
           {can("billing.write") && <button className="btn-secondary" onClick={newBill}>New bill</button>}
         </>} />
-      {isNew && <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Patient registered successfully with UHID <b className="font-mono">{p.uhid}</b>.</div>}
+      {isNew && <div className="mb-4 rounded border border-success/30 bg-success-container/40 px-4 py-3 text-sm text-on-success-container">Patient registered successfully with UHID <b className="font-mono">{p.uhid}</b>.</div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card p-5">
-          <h2 className="mb-4 font-semibold">Demographics</h2>
+          <h2 className="mb-4 font-title text-title-lg">Demographics</h2>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             {[
               ["Age", p.age != null ? `${p.age} years` : "—"], ["Gender", p.gender], ["Date of birth", fmtDate(p.dob)], ["Blood group", p.blood_group || "—"],
               ["Phone", p.phone], ["Email", p.email || "—"],
-            ].map(([k, v]) => <div key={k}><dt className="text-xs text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}
-            <div className="col-span-2"><dt className="text-xs text-slate-500">Address</dt><dd className="font-medium">{p.address}</dd></div>
-            <div className="col-span-2 rounded-lg bg-amber-50 p-3"><dt className="text-xs text-amber-700">Emergency contact</dt><dd className="font-medium">{p.emergency_contact_name} · {p.emergency_contact_phone}</dd></div>
-            <div className="col-span-2 text-xs text-slate-400">Registered {fmtDateTime(p.created_at)}</div>
+            ].map(([k, v]) => <div key={k}><dt className="text-xs text-on-surface-variant">{k}</dt><dd className="font-medium">{v}</dd></div>)}
+            <div className="col-span-2"><dt className="text-xs text-on-surface-variant">Address</dt><dd className="font-medium">{p.address}</dd></div>
+            <div className="col-span-2 rounded bg-warning-container/50 p-3"><dt className="text-xs text-warning">Emergency contact</dt><dd className="font-medium">{p.emergency_contact_name} · {p.emergency_contact_phone}</dd></div>
+            <div className="col-span-2 text-xs text-outline">Registered {fmtDateTime(p.created_at)}</div>
           </dl>
         </section>
 
@@ -68,29 +68,29 @@ export default function PatientProfile() {
           <div className="flex gap-1 overflow-x-auto border-b px-2" role="tablist">
             {tabs.map(([k, l]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium ${tab === k ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:text-slate-700"}`}>{l}</button>
+                className={`whitespace-nowrap border-b-2 px-3 py-3 font-label text-label-lg ${tab === k ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface"}`}>{l}</button>
             ))}
           </div>
           <div className="overflow-x-auto">
             {tab === "appointments" && (d.appointments.length === 0 ? <Empty title="No appointments" /> :
-              <table className="min-w-full divide-y"><thead className="bg-slate-50"><tr><th className="th">Date</th><th className="th">Doctor</th><th className="th">Reason</th><th className="th">Status</th><th className="th" /></tr></thead>
+              <table className="min-w-full divide-y"><thead className="bg-surface-container-low"><tr><th className="th">Date</th><th className="th">Doctor</th><th className="th">Reason</th><th className="th">Status</th><th className="th" /></tr></thead>
                 <tbody className="divide-y">{d.appointments.map((a: any) => (
-                  <tr key={a.id}><td className="td">{fmtDate(a.appointment_date)} <span className="text-slate-400">{a.slot_time.slice(0, 5)}</span></td><td className="td">{a.doctor_name}<div className="text-xs text-slate-500">{a.department}</div></td>
+                  <tr key={a.id}><td className="td">{fmtDate(a.appointment_date)} <span className="text-outline">{a.slot_time.slice(0, 5)}</span></td><td className="td">{a.doctor_name}<div className="text-xs text-on-surface-variant">{a.department}</div></td>
                     <td className="td">{a.reason || "—"}</td><td className="td"><Badge value={a.status} /></td>
                     <td className="td text-right">{can("appointments.view") && <Link className="btn-ghost btn-sm" href={`/appointments/${a.id}`}>Open</Link>}</td></tr>))}</tbody></table>)}
             {tab === "consultations" && (d.consultations.length === 0 ? <Empty title="No consultations" /> :
-              <table className="min-w-full divide-y"><thead className="bg-slate-50"><tr><th className="th">Date</th><th className="th">Doctor</th><th className="th">Diagnosis</th><th className="th" /></tr></thead>
+              <table className="min-w-full divide-y"><thead className="bg-surface-container-low"><tr><th className="th">Date</th><th className="th">Doctor</th><th className="th">Diagnosis</th><th className="th" /></tr></thead>
                 <tbody className="divide-y">{d.consultations.map((c: any) => (
                   <tr key={c.id}><td className="td">{fmtDateTime(c.created_at)}</td><td className="td">{c.doctor_name}</td><td className="td">{c.diagnosis || "—"}</td>
                     <td className="td text-right">{can("appointments.view") && <Link className="btn-ghost btn-sm" href={`/appointments/${c.appointment_id}`}>Open</Link>}</td></tr>))}</tbody></table>)}
             {tab === "admissions" && (d.admissions.length === 0 ? <Empty title="No admissions" /> :
-              <table className="min-w-full divide-y"><thead className="bg-slate-50"><tr><th className="th">IPD No.</th><th className="th">Admitted</th><th className="th">Bed</th><th className="th">Doctor</th><th className="th">Status</th><th className="th" /></tr></thead>
+              <table className="min-w-full divide-y"><thead className="bg-surface-container-low"><tr><th className="th">IPD No.</th><th className="th">Admitted</th><th className="th">Bed</th><th className="th">Doctor</th><th className="th">Status</th><th className="th" /></tr></thead>
                 <tbody className="divide-y">{d.admissions.map((a: any) => (
                   <tr key={a.id}><td className="td font-mono text-xs">{a.admission_no}</td><td className="td">{fmtDateTime(a.admitted_at)}</td><td className="td">{a.ward_name} / {a.bed_number}</td>
                     <td className="td">{a.doctor_name}</td><td className="td"><Badge value={a.status} /></td>
                     <td className="td text-right">{can("admissions.view") && <Link className="btn-ghost btn-sm" href={`/admissions/${a.id}`}>Open</Link>}</td></tr>))}</tbody></table>)}
             {tab === "bills" && (d.bills.length === 0 ? <Empty title="No bills" /> :
-              <table className="min-w-full divide-y"><thead className="bg-slate-50"><tr><th className="th">Bill</th><th className="th">Date</th><th className="th">Type</th><th className="th text-right">Total</th><th className="th text-right">Balance</th><th className="th">Status</th><th className="th" /></tr></thead>
+              <table className="min-w-full divide-y"><thead className="bg-surface-container-low"><tr><th className="th">Bill</th><th className="th">Date</th><th className="th">Type</th><th className="th text-right">Total</th><th className="th text-right">Balance</th><th className="th">Status</th><th className="th" /></tr></thead>
                 <tbody className="divide-y">{d.bills.map((b: any) => (
                   <tr key={b.id}><td className="td font-mono text-xs">{b.bill_no}</td><td className="td">{fmtDate(b.created_at)}</td><td className="td">{b.admission_id ? "IPD" : "OPD"}</td>
                     <td className="td text-right">{inr(b.total)}</td><td className="td text-right font-medium">{inr(b.balance)}</td><td className="td"><Badge value={b.payment_status} /></td>
@@ -98,10 +98,10 @@ export default function PatientProfile() {
             {tab === "discharges" && (d.discharges.length === 0 ? <Empty title="No discharges" /> :
               <ul className="divide-y">{d.discharges.map((x: any) => (
                 <li key={x.id} className="p-4 text-sm">
-                  <div className="flex justify-between"><span className="font-medium">{x.admission_no} · {x.final_status}</span><span className="text-slate-500">{fmtDateTime(x.discharged_at)}</span></div>
-                  <p className="mt-1"><span className="text-slate-500">Diagnosis:</span> {x.diagnosis}</p>
-                  <p className="text-slate-600">{x.summary}</p>
-                  {x.follow_up_date && <p className="mt-1 text-brand-700">Follow-up: {fmtDate(x.follow_up_date)} {x.follow_up_notes && `— ${x.follow_up_notes}`}</p>}
+                  <div className="flex justify-between"><span className="font-medium">{x.admission_no} · {x.final_status}</span><span className="text-on-surface-variant">{fmtDateTime(x.discharged_at)}</span></div>
+                  <p className="mt-1"><span className="text-on-surface-variant">Diagnosis:</span> {x.diagnosis}</p>
+                  <p className="text-on-surface-variant">{x.summary}</p>
+                  {x.follow_up_date && <p className="mt-1 text-primary">Follow-up: {fmtDate(x.follow_up_date)} {x.follow_up_notes && `— ${x.follow_up_notes}`}</p>}
                 </li>))}</ul>)}
           </div>
         </section>

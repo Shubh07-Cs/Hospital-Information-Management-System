@@ -68,7 +68,7 @@ export function PatientForm({ initial, id, onSaved, onCancel }: { initial?: any;
         <Field label="Emergency contact name" required error={errors.emergency_contact_name}><input className={cls("emergency_contact_name")} value={f.emergency_contact_name} onChange={set("emergency_contact_name")} /></Field>
         <Field label="Emergency contact phone" required error={errors.emergency_contact_phone}><input className={cls("emergency_contact_phone")} inputMode="tel" value={f.emergency_contact_phone} onChange={set("emergency_contact_phone")} /></Field>
       </div>
-      {formError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
+      {formError && <p role="alert" className="rounded bg-error-container/60 px-3 py-2 text-sm text-on-error-container">{formError}</p>}
       <div className="flex justify-end gap-2">
         {onCancel && <button type="button" className="btn-secondary" onClick={onCancel}>Cancel</button>}
         <button className="btn-primary" disabled={saving}>{saving && <Spinner />}{id ? "Save changes" : "Register patient"}</button>
