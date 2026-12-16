@@ -62,7 +62,7 @@ function Inner() {
                     <td className="td"><Link href={`/patients/${a.patient_id}`} className="font-medium hover:underline">{a.patient_name}</Link><div className="text-xs text-on-surface-variant">{a.uhid}</div></td>
                     <td className="td">{a.doctor_name}<div className="text-xs text-on-surface-variant">{a.department}</div></td>
                     <td className="td max-w-[200px] truncate">{a.reason || "—"}</td>
-                    <td className="td"><Badge value={a.status} /></td>
+                    <td className="td"><div className="flex items-center gap-2"><Badge value={a.status} />{a.source==="PORTAL"&&<span className="chip bg-secondary-container text-on-secondary-container">Online</span>}</div></td>
                     <td className="td">
                       <div className="flex justify-end gap-1.5">
                         {(NEXT[a.status] || []).filter((s) => can("appointments.write") || (s === "Checked-in" && can("consultation.write"))).map((s) => (

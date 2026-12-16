@@ -51,7 +51,7 @@ export default function Dashboard() {
                         <span className="truncate font-title text-title-md">{a.patient_name} • {fmt12(a.slot_time)}</span>
                         <span className="truncate font-body text-body-sm text-on-surface-variant"><span className="font-mono">{a.uhid}</span> • {a.doctor_name}</span>
                       </div>
-                      <Badge value={a.status} />
+                      <div className="flex items-center gap-2"><Badge value={a.status} />{a.source==="PORTAL"&&<span className="chip bg-secondary-container text-on-secondary-container">Online</span>}</div>
                     </Link>
                   ))}
                 </div>

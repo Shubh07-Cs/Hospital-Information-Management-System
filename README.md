@@ -122,6 +122,22 @@ docs/API.md         API reference
 - Errors are mapped to clean JSON (`400/401/403/404/409/422/500`). Stack traces, SQL and secrets are never returned.
 - Secrets are only in env vars. `.env` is git-ignored and `.env.example` holds placeholders only.
 
+## Patient Portal
+
+- Public pages: `/portal/login`, `/portal/register`, `/portal/forgot`.
+- Demo patient accounts use `rahul.verma@patient.demo` or `vikram.singh@patient.demo` with password `Demo@1234`.
+- Patients can view their own appointments, prescriptions, bills, admissions and profile, and book or cancel appointments.
+- Portal sessions use an `hims-portal` JWT audience and staff sessions use `hims-staff`. Existing staff sessions must sign in once after deployment because their JWTs are now audience/type protected.
+- Password resets are performed by Reception or Admin through the patient profile. No email service is used.
+- Online payment is not available; patients are directed to the billing counter.
+
+### Deployment
+
+1. Run `npm run db:setup` against the production `DATABASE_URL` to apply the idempotent portal schema.
+2. Do not run `npm run db:seed` in production because it wipes existing data. Existing patients can create portal accounts through `/portal/register` using "I've visited before".
+3. To add only the demo portal patients without deleting existing production data, run `npm run db:setup` followed by `npm run db:add-demo-patients` against the Neon `DATABASE_URL`. This script is additive/idempotent and does not run `TRUNCATE`.
+4. Deploy to Vercel with the existing `DATABASE_URL` and `JWT_SECRET`; no new environment variables are required.
+
 ## Assumptions and known limitations
 
 - Single hospital, single currency (INR) and timezone Asia/Kolkata for "today".

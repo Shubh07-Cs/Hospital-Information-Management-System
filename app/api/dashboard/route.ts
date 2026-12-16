@@ -16,7 +16,7 @@ export const GET = route("dashboard.view", async (_req, { user }) => {
       (SELECT COUNT(*) FROM bills WHERE balance>0)::int AS pending_bills
   `);
   const todays = await query(`
-    SELECT a.id, a.slot_time, a.status, p.full_name AS patient_name, p.uhid, d.name AS doctor_name
+    SELECT a.id, a.slot_time, a.status, a.source, p.full_name AS patient_name, p.uhid, d.name AS doctor_name
       FROM appointments a JOIN patients p ON p.id=a.patient_id JOIN doctors d ON d.id=a.doctor_id
      WHERE a.appointment_date=${SQL_TODAY} ${doctorFilter} ORDER BY a.slot_time LIMIT 8`);
   const wards = await query(`

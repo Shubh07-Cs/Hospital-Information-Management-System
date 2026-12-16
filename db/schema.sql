@@ -213,3 +213,30 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs (created_at DESC);
+
+-- ===== Patient portal =====
+CREATE TABLE IF NOT EXISTS patient_accounts (
+  id                   SERIAL PRIMARY KEY,
+  patient_id           INT NOT NULL UNIQUE REFERENCES patients(id) ON DELETE CASCADE,
+  email                TEXT NOT NULL,
+  password_hash        TEXT NOT NULL,
+  active               BOOLEAN NOT NULL DEFAULT TRUE,
+  must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+  failed_attempts      INT NOT NULL DEFAULT 0,
+  locked_until         TIMESTAMPTZ,
+  last_login_at        TIMESTAMPTZ,
+  token_version        INT NOT NULL DEFAULT 0,
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_patient_accounts_email ON patient_accounts (lower(email));
+
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'STAFF';
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'appointments_source_check') THEN
+    ALTER TABLE appointments ADD CONSTRAINT appointments_source_check CHECK (source IN ('STAFF','PORTAL'));
+  END IF;
+END $$;
+
+ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS patient_id INT REFERENCES patients(id);
+CREATE INDEX IF NOT EXISTS idx_appt_patient ON appointments (patient_id, appointment_date);

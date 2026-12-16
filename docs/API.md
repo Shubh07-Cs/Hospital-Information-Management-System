@@ -48,6 +48,25 @@ Status codes: `200/201` ok · `400` bad request · `401` not logged in · `403` 
 | GET / POST | /users | Admin | Users |
 | PATCH | /users/:id | Admin | `{name, role, active, password}` |
 | GET | /audit?action= | Admin | Audit log |
+| POST | /portal/auth/login | public | Patient login |
+| POST | /portal/auth/register | public | Create patient and portal account |
+| POST | /portal/auth/link | public | Link an existing patient record |
+| POST | /portal/auth/change-password | patient | Change password; required for forced resets |
+| POST | /portal/auth/logout | patient | Clear patient cookie |
+| GET / PATCH | /portal/me | patient | Read or update editable patient profile fields |
+| GET | /portal/home | patient | Portal dashboard summary |
+| GET | /portal/departments | patient | Public department list |
+| GET | /portal/doctors?departmentId= | patient | Active doctors |
+| GET | /portal/doctors/:id/slots?date= | patient | Bookable slot grid |
+| GET / POST | /portal/appointments | patient | List or book own appointments |
+| GET | /portal/appointments/:id | patient | Own appointment and safe consultation summary |
+| POST | /portal/appointments/:id/cancel | patient | Cancel an eligible own appointment |
+| GET | /portal/prescriptions | patient | Prescriptions grouped by completed visit |
+| GET | /portal/bills | patient | Own bill summaries |
+| GET | /portal/bills/:id | patient | Own itemised bill and masked payment references |
+| GET | /portal/admissions | patient | Own admission history and safe discharge summaries |
+| GET | /patients/:id/portal | Admin, Reception | Portal account status |
+| PATCH | /patients/:id/portal | Admin, Reception | Disable, enable, unlock or reset a portal account |
 
 ### Example
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, fmtDate, fmtDateTime, inr } from "@/lib/client";
-import { Badge, Empty, ErrorBox, Loading, Modal, PageHeader, useToast } from "@/components/ui";
+import { Badge, Empty, ErrorBox, Loading, Modal, PageHeader, useToast, useConfirm } from "@/components/ui";
 import { PatientForm } from "@/components/patient-form";
 import { Guard, useCan } from "@/components/shell";
 
@@ -13,12 +13,25 @@ export default function PatientProfile() {
   const router = useRouter();
   const can = useCan();
   const toast = useToast();
+  const { confirm, dialog } = useConfirm();
   const [d, setD] = useState<any>(null);
+  const [portal, setPortal] = useState<any>(null);
   const [err, setErr] = useState("");
   const [tab, setTab] = useState("appointments");
   const [edit, setEdit] = useState(false);
-  const load = () => { setErr(""); api(`/api/patients/${id}`).then(setD).catch((e) => setErr(e.message)); };
+  const load = () => { setErr(""); Promise.all([api(`/api/patients/${id}`), api(`/api/patients/${id}/portal`)]).then(([pd, pa]) => { setD(pd); setPortal(pa.account); }).catch((e) => setErr(e.message)); };
   useEffect(load, [id]);
+
+  async function portalAction(action: "disable" | "enable" | "unlock" | "reset_password") {
+    const destructive = action !== "unlock";
+    if (destructive && !(await confirm({ title: action === "reset_password" ? "Reset portal password?" : `${action === "disable" ? "Disable" : "Enable"} portal access?`, message: action === "reset_password" ? "A temporary password will be shown once to staff." : `The patient's portal access will be ${action === "disable" ? "disabled" : "enabled"} immediately.`, confirmLabel: action === "reset_password" ? "Reset password" : action === "disable" ? "Disable" : "Enable", danger: action === "disable" }))) return;
+    try {
+      const r = await api(`/api/patients/${id}/portal`, { method: "PATCH", body: { action } });
+      if (r.tempPassword) await confirm({ title: "Temporary password", message: <span className="font-mono text-headline-md">{r.tempPassword}</span>, confirmLabel: "I have saved it" });
+      toast("success", "Portal account updated");
+      load();
+    } catch (e: any) { toast("error", e.message); }
+  }
 
   async function newBill() {
     try { const r = await api("/api/bills", { method: "POST", body: { patient_id: Number(id) } }); router.push(`/billing/${r.bill.id}`); }
@@ -63,6 +76,25 @@ export default function PatientProfile() {
             <div className="col-span-2 text-xs text-outline">Registered {fmtDateTime(p.created_at)}</div>
           </dl>
         </section>
+
+        {portal !== null && (
+          <section className="card p-5">
+            <h2 className="mb-3 font-title text-title-lg">Portal account</h2>
+            {!portal ? (
+              <p className="font-body text-body-sm text-on-surface-variant">No account</p>
+            ) : (
+              <>
+                <div className="flex flex-col gap-1 text-body-sm"><Badge value={portal.active ? (portal.locked ? "Locked" : "Active") : "Disabled"} /><span>{portal.email}</span><span className="text-on-surface-variant">Last login: {portal.lastLoginAt ? fmtDateTime(portal.lastLoginAt) : "Never"}</span></div>
+                {can("patients.write") && <div className="mt-4 flex flex-wrap gap-2">
+                  <button className={portal.active ? "btn-danger btn-sm" : "btn-secondary btn-sm"} onClick={() => portalAction(portal.active ? "disable" : "enable")}>{portal.active ? "Disable" : "Enable"}</button>
+                  {portal.locked && <button className="btn-secondary btn-sm" onClick={() => portalAction("unlock")}>Unlock</button>}
+                  <button className="btn-secondary btn-sm" onClick={() => portalAction("reset_password")}>Reset password</button>
+                </div>}
+              </>
+            )}
+            {dialog}
+          </section>
+        )}
 
         <section className="card lg:col-span-2">
           <div className="flex gap-1 overflow-x-auto border-b px-2" role="tablist">

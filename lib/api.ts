@@ -51,6 +51,8 @@ export function toErrorResponse(e: unknown) {
       beds_ward_id_bed_number_key: "This bed number already exists in the ward",
       wards_name_key: "A ward with this name already exists",
       bills_admission_id_key: "A bill already exists for this admission",
+      uq_patient_accounts_email: "An account with this email already exists",
+      patient_accounts_patient_id_key: "A portal account already exists for this patient",
     };
     return NextResponse.json({ error: map[pg.constraint ?? ""] ?? "Duplicate record" }, { status: 409 });
   }

@@ -21,7 +21,7 @@ async function main() {
   await pool().query(schema);
 
   await tx(async (c) => {
-    await c.query(`TRUNCATE audit_logs, payments, bill_items, bills, discharges, admissions, prescription_items,
+    await c.query(`TRUNCATE patient_accounts, audit_logs, payments, bill_items, bills, discharges, admissions, prescription_items,
       consultations, appointments, beds, wards, doctors, departments, patients, users, charge_rates, settings
       RESTART IDENTITY CASCADE`);
     await c.query("ALTER SEQUENCE uhid_seq RESTART 1001; ALTER SEQUENCE admission_seq RESTART 1; ALTER SEQUENCE bill_seq RESTART 1;");
@@ -116,6 +116,14 @@ async function main() {
       pid.push(rows[0].id);
     }
 
+    const patientHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+    await c.query(
+      `INSERT INTO patient_accounts (patient_id,email,password_hash) VALUES
+       ($1,'rahul.verma@patient.demo',$3),
+       ($2,'vikram.singh@patient.demo',$3)`,
+      [pid[0], pid[4], patientHash]
+    );
+
     const depOf = async (d: number) => (await c.query("SELECT department_id FROM doctors WHERE id=$1", [d])).rows[0].department_id;
     const appts: [number, number, string, string, string, string][] = [
       [pid[0], doc[0], today(), "09:30", "Confirmed", "Fever and body ache"],
@@ -131,6 +139,24 @@ async function main() {
         [p, d, await depOf(d), date, slot, status, reason, uid["reception@hims.demo"]]
       );
     }
+
+    // Completed demo visit for Rahul Verma (prescription portal).
+    const rahulPast = (await c.query(
+      `INSERT INTO appointments (patient_id,doctor_id,department_id,appointment_date,slot_time,status,reason,created_by)
+       VALUES ($1,$2,$3,$4,'10:15','Completed','Follow-up for fever',$5) RETURNING id`,
+      [pid[0], doc[0], await depOf(doc[0]), today(-7), uid["reception@hims.demo"]]
+    )).rows[0].id;
+    const rahulCons = (await c.query(
+      `INSERT INTO consultations (appointment_id,patient_id,doctor_id,symptoms,diagnosis,notes,advice)
+       VALUES ($1,$2,$3,'Fever and body ache','Viral fever','Symptoms improving','Rest and hydration') RETURNING id`,
+      [rahulPast,pid[0],doc[0]]
+    )).rows[0].id;
+    await c.query(
+      `INSERT INTO prescription_items (consultation_id,medicine,dosage,frequency,duration,instructions)
+       VALUES ($1,'Tab. Paracetamol','500 mg','Every 6 hours','3 days','Take after food'),
+              ($1,'ORS solution','200 ml','As needed','2 days','Stay hydrated')`,
+      [rahulCons]
+    );
 
     // A completed past visit + an active admission with a partially paid bill (Mohan Das)
     const past = (await c.query(

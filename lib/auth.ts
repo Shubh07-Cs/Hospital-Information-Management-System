@@ -6,6 +6,7 @@ export const SESSION_COOKIE = "hims_session";
 const MAX_AGE = 60 * 60 * 8; // 8h shift
 
 export type Session = { id: number; name: string; email: string; role: Role; doctorId: number | null };
+type StaffSession = Session & { typ: "staff" };
 
 function secret() {
   const s = process.env.JWT_SECRET;
@@ -14,8 +15,9 @@ function secret() {
 }
 
 export async function signSession(s: Session) {
-  return new SignJWT({ ...s })
+  return new SignJWT({ ...s, typ: "staff" } as StaffSession)
     .setProtectedHeader({ alg: "HS256" })
+    .setAudience("hims-staff")
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
     .sign(secret());
@@ -24,7 +26,8 @@ export async function signSession(s: Session) {
 export async function verifyToken(token: string | undefined): Promise<Session | null> {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret());
+    const { payload } = await jwtVerify(token, secret(), { audience: "hims-staff" });
+    if (payload.typ !== "staff") return null;
     return payload as unknown as Session;
   } catch {
     return null;

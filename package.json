@@ -8,6 +8,7 @@
     "start": "next start",
     "db:setup": "tsx scripts/setup-db.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:add-demo-patients": "tsx scripts/add-demo-patients.ts",
     "lint": "next lint"
   },
   "dependencies": {

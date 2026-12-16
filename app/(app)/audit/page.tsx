@@ -25,7 +25,7 @@ export default function Audit() {
             <thead className="bg-surface-container-low"><tr><th className="th">When</th><th className="th">User</th><th className="th">Action</th><th className="th">Entity</th><th className="th">Details</th></tr></thead>
             <tbody className="divide-y">{rows.map((l) => (
               <tr key={l.id} className={l.action === "DISCHARGE_OVERRIDE" ? "bg-warning-container/50" : ""}>
-                <td className="td whitespace-nowrap">{fmtDateTime(l.created_at)}</td><td className="td">{l.user_name}<div className="text-xs text-on-surface-variant">{l.role}</div></td>
+                <td className="td whitespace-nowrap">{fmtDateTime(l.created_at)}</td><td className="td">{l.patient_id?`Patient: ${l.patient_name} (${l.patient_uhid})`:l.user_name}<div className="text-xs text-on-surface-variant">{l.patient_id?"Portal":l.role}</div></td>
                 <td className="td font-mono text-xs">{l.action}</td><td className="td">{l.entity} #{l.entity_id ?? "—"}</td>
                 <td className="td max-w-md truncate font-mono text-xs text-on-surface-variant" title={l.details ? JSON.stringify(l.details) : ""}>{l.details ? JSON.stringify(l.details) : "—"}</td>
               </tr>))}</tbody>

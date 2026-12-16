@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { api } from "@/lib/client";
 import { Icon, Spinner } from "@/components/ui";
 
@@ -96,6 +97,10 @@ function LoginForm() {
                 </span>
               </label>
               <button className="btn-primary w-full" disabled={!!loading}>{loading === "form" && <Spinner />}Sign in</button>
+              <Link href="/portal/login" className="btn-secondary w-full justify-center">
+                <Icon name="person" size={18} />
+                Patient? Go to Patient Portal
+              </Link>
             </form>
 
             <div className="flex flex-col gap-3 border-t pt-4">

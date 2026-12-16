@@ -60,3 +60,10 @@ echo "OVR: admin override ok: $(j adm POST /api/admissions/1/discharge '{"diagno
 echo "audit override: $(j adm GET '/api/audit?action=DISCHARGE_OVERRIDE' | head -c 200)"
 echo "dashboard: $(j rec GET /api/dashboard | python3 -c 'import sys,json;print(json.load(sys.stdin)["stats"])')"
 echo "RBAC: nurse billing $(code nur GET /api/bills) lab appts $(code lab GET /api/appointments) rec users $(code rec GET /api/users) billing admit $(code bil POST /api/admissions '{}')"
+
+# Patient portal smoke checks
+echo "portal wrong password: $(curl -s -o /tmp/portal_wrong.json -w '%{http_code}' -c /tmp/patient -b /tmp/patient -H 'Content-Type: application/json' -X POST $B/api/portal/auth/login -d '{"email":"rahul.verma@patient.demo","password":"wrong"}'; cat /tmp/portal_wrong.json)"
+echo "portal login: $(j pat POST /api/portal/auth/login '{\"email\":\"rahul.verma@patient.demo\",\"password\":\"Demo@1234\"}' | python3 -c 'import sys,json;print(json.load(sys.stdin))')"
+echo "portal me: $(j pat GET /api/portal/me | python3 -c 'import sys,json;print(json.load(sys.stdin)["patient"]["uhid"])')"
+echo "patient cookie vs staff endpoint: $(code pat GET /api/patients)"
+echo "staff cookie vs patient endpoint: $(code adm GET /api/portal/me)"

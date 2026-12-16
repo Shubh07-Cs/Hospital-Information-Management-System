@@ -1,0 +1,3 @@
+import Link from "next/link";
+import { Icon } from "@/components/ui";
+export default function Forgot(){return <div className="portal-typography flex min-h-screen items-center justify-center bg-surface p-4"><div className="card max-w-md p-6 text-center"><Icon name="support_agent" size={32} className="text-primary"/><h1 className="mt-3 font-headline text-headline-md">Forgot your password?</h1><p className="mt-3 font-body text-body-md text-on-surface-variant">Password resets are handled at the hospital reception desk. Please visit Reception with a valid photo ID.</p><Link href="/portal/login" className="btn-primary mt-5">Back to sign in</Link></div></div>}
