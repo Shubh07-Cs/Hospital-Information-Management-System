@@ -5,9 +5,9 @@ A responsive, role-aware web application covering the full patient journey:
 
 | | |
 |---|---|
-| **Live app** | `https://<your-app>.vercel.app` *(fill in after deploy)* |
-| **API base** | same origin: `https://<your-app>.vercel.app/api` · health: `/api/health` |
-| **Repository** | `https://github.com/Shubh07-Cs/hims` *(fill in)* |
+| **Live app** | `https://hims-cyan.vercel.app/login` *(fill in after deploy)* |
+| **API base** | same origin: `https://hims-cyan.vercel.app/api` · health: `/api/health` |
+| **Repository** | `https://github.com/Shubh07-Cs/Hospital-Information-Management-System` *(fill in)* |
 
 ## Tech stack
 
