@@ -28,11 +28,11 @@ Password for all accounts: **`Demo@1234`** (demo data only, fictional patients).
 | Role | Email | Can do |
 |---|---|---|
 | Admin | admin@hims.demo | Everything, including user management, rate card, audit log and **discharge override** |
-| Reception | reception@hims.demo | Register/edit patients, book/confirm/cancel appointments, admit + allocate bed, discharge |
-| Doctor | doctor@hims.demo | Sees **only own** appointments/inpatients, records consultation + prescription, discharge |
+| Reception | reception@hims.demo | Register/edit patients, book/confirm/cancel appointments, admit + allocate bed, finalise a saved discharge summary |
+| Doctor | doctor@hims.demo | Sees **only own** appointments/inpatients, records consultation + prescription, authors discharge summaries |
 | Nurse | nurse@hims.demo | View patients/inpatients, set beds to Cleaning / Maintenance / Available |
 | Billing | billing@hims.demo | Bill items, discount/tax, bed charges, payments |
-| Lab | lab@hims.demo | View bills and add **Lab** charges only |
+| Lab | lab@hims.demo | View bills and add **Lab** charges only; cannot view bill totals, payments or print invoices |
 
 Roles are enforced **on the server** in every API route (`lib/permissions.ts` is the single source of truth, also used to build the navigation). Hidden buttons are only a convenience.
 
@@ -44,7 +44,7 @@ Roles are enforced **on the server** in every API route (`lib/permissions.ts` is
 4. **Admit patient**: *Admit patient (IPD)* (from the consultation or the patient profile). Only **Available** beds are selectable.
 5. **Bed allocation**: *Wards & Beds* shows the bed as **Occupied** with the patient name. Trying to allocate it again returns `409`.
 6. **Add bill items**: Billing → open the IPD bill → *Calculate bed charges* (days × ward rate) and add another charge, e.g. from the rate card. Subtotal, discount, 5% tax, grand total and balance update.
-7. **Discharge**: *Admission → Initiate discharge*. With dues outstanding it is **blocked**. Record payment(s) until the balance is ₹0, then finalise. An Admin can instead tick an **override** with a mandatory reason; it is written to the audit log.
+7. **Discharge**: Doctor saves the clinical discharge summary as a draft. Reception finalises it after the bill has charges and is settled. An Admin can instead use an **override** with a mandatory reason; it is written to the audit log.
 8. **Release bed**: the admission shows **Discharged** and the bed returns to **Available** (or Cleaning, if chosen).
 
 The seed data includes one inpatient with a partially paid bill so the blocked-discharge and override rules can be tried immediately.
@@ -62,6 +62,8 @@ The seed data includes one inpatient with a partially paid bill so the blocked-d
 - **Occupied** is never set manually. Only admission sets it and only discharge clears it.
 - Bill totals are always **recomputed on the server** from items and payments in the same transaction (`lib/billing.ts`). Overpayment is rejected, and card/UPI/bank payments need a reference.
 - Discharge requires a bill with charges and **balance = 0**, unless an Admin override with a reason ≥10 chars is used (audited).
+- Discharge authoring and finalisation are separate: Doctors save clinical details; Reception can only set the bed disposition and finalise the saved draft. Admin can author or finalise and is the only role allowed to override dues.
+- Billing amounts, payment history and invoice printing are limited to Admin, Reception and Billing. Lab responses are restricted to Lab items and contain no bill totals or payments.
 - After discharge the bill is **finalised** and items can no longer change.
 - Appointment status transitions are validated: Booked → Confirmed → Checked-in → Completed (via consultation), with Cancel allowed until completion.
 - Audit log of every create/update/admit/payment/discharge/override.

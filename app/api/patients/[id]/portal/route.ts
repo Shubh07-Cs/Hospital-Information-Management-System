@@ -3,7 +3,7 @@ import { route,ok,body,idParam,ApiError,audit } from "@/lib/api";
 import { one,tx } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
-export const GET=route<{id:string}>("patients.view",async(_req,{params})=>{
+export const GET=route<{id:string}>("patients.write",async(_req,{params})=>{
   const id=idParam(params.id);
   const p=await one("SELECT id FROM patients WHERE id=$1",[id]); if(!p) throw new ApiError(404,"Patient not found");
   const account=await one<any>(`SELECT email,active,locked_until,last_login_at,created_at FROM patient_accounts WHERE patient_id=$1`,[id]);

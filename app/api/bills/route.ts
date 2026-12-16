@@ -3,17 +3,20 @@ import { route, ok, body, ApiError, audit } from "@/lib/api";
 import { query, tx } from "@/lib/db";
 import { defaultTaxPercent } from "@/lib/billing";
 
-export const GET = route("billing.view", async (req) => {
+export const GET = route("billing.view", async (req, { user }) => {
   const url = new URL(req.url);
-  const status = url.searchParams.get("status");
+  const status = user.role === "LAB" ? null : url.searchParams.get("status");
   const q = (url.searchParams.get("q") || "").trim().toLowerCase();
   const params: unknown[] = [["Unpaid", "Partially Paid", "Paid"].includes(status || "") ? status : null];
   let extra = "";
   if (q) { params.push(`%${q}%`); extra = ` AND (lower(p.full_name) LIKE $2 OR lower(p.uhid) LIKE $2 OR lower(b.bill_no) LIKE $2)`; }
+  const fields = user.role === "LAB"
+    ? "b.id,b.bill_no,b.created_at,p.id AS patient_id,p.full_name AS patient_name,p.uhid,ad.admission_no,ad.status AS admission_status"
+    : `b.id,b.bill_no,b.total,b.paid,b.balance,b.payment_status,b.created_at,
+       p.id AS patient_id,p.full_name AS patient_name,p.uhid,ad.admission_no,ad.status AS admission_status,
+       (SELECT COUNT(*) FROM bill_items i WHERE i.bill_id=b.id)::int AS item_count`;
   const bills = await query(
-    `SELECT b.id, b.bill_no, b.total, b.paid, b.balance, b.payment_status, b.created_at,
-            p.id AS patient_id, p.full_name AS patient_name, p.uhid, ad.admission_no, ad.status AS admission_status,
-            (SELECT COUNT(*) FROM bill_items i WHERE i.bill_id=b.id)::int AS item_count
+    `SELECT ${fields}
        FROM bills b JOIN patients p ON p.id=b.patient_id LEFT JOIN admissions ad ON ad.id=b.admission_id
       WHERE ($1::text IS NULL OR b.payment_status=$1) ${extra}
       ORDER BY b.created_at DESC LIMIT 300`,

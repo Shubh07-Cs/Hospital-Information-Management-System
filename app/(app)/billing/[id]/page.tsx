@@ -34,6 +34,7 @@ export default function BillDetail() {
   if (err) return <ErrorBox message={err} onRetry={load} />;
   if (!d) return <Loading />;
   const b = d.bill;
+  const hasAmounts = can("billing.amounts");
   const locked = b.admission_status === "Discharged";
   const canItems = !locked && (can("billing.write") || can("billing.lab"));
   const labOnly = !can("billing.write");
@@ -82,9 +83,9 @@ export default function BillDetail() {
   return (
     <Guard perm="billing.view">
       <PageHeader back="/billing" title={`Bill ${b.bill_no}`}
-        subtitle={<span className="flex flex-wrap items-center gap-2">{b.patient_name} · {b.uhid} · {b.admission_no ? `IPD ${b.admission_no}` : "OPD"} <Badge value={b.payment_status} />{locked && <span className="text-xs text-on-surface-variant">🔒 Finalised</span>}</span>}
+        subtitle={<span className="flex flex-wrap items-center gap-2">{b.patient_name} · {b.uhid} · {b.admission_no ? `IPD ${b.admission_no}` : "OPD"} {hasAmounts && <Badge value={b.payment_status} />}{locked && <span className="text-xs text-on-surface-variant">🔒 Finalised</span>}</span>}
         actions={<>
-          <Link className="btn-secondary" href={`/print/bill/${id}`}><Icon name="print" size={18} />Print invoice</Link>
+          {hasAmounts && <Link className="btn-secondary" href={`/print/bill/${id}`}><Icon name="print" size={18} />Print invoice</Link>}
           {b.admission_id && <Link className="btn-secondary" href={`/admissions/${b.admission_id}`}>Admission</Link>}
           <Link className="btn-secondary" href={`/patients/${b.patient_id}`}>Patient</Link>
         </>} />
@@ -99,15 +100,15 @@ export default function BillDetail() {
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y">
-                <thead className="bg-surface-container-low"><tr><th className="th">Category</th><th className="th">Description</th><th className="th text-right">Qty</th><th className="th text-right">Rate</th><th className="th text-right">Amount</th><th className="th" /></tr></thead>
+                <thead className="bg-surface-container-low"><tr><th className="th">Category</th><th className="th">Description</th><th className="th text-right">Qty</th>{hasAmounts && <><th className="th text-right">Rate</th><th className="th text-right">Amount</th></>}<th className="th" /></tr></thead>
                 <tbody className="divide-y">
-                  {d.items.length === 0 ? <tr><td colSpan={6} className="td py-8 text-center text-outline">No charges yet. Add bed, procedure, lab or pharmacy charges below.</td></tr> :
+                  {d.items.length === 0 ? <tr><td colSpan={hasAmounts ? 6 : 4} className="td py-8 text-center text-outline">No charges yet. Add bed, procedure, lab or pharmacy charges below.</td></tr> :
                     d.items.map((it: any) => (
                       <tr key={it.id}>
                         <td className="td"><span className="rounded bg-surface-container px-1.5 py-0.5 text-xs">{it.category}</span></td>
-                        <td className="td">{it.description}<div className="text-xs text-outline">{it.added_by} · {fmtDate(it.created_at)}</div></td>
-                        <td className="td text-right">{it.quantity}</td><td className="td text-right">{inr(it.unit_price)}</td>
-                        <td className="td text-right font-medium">{inr(it.amount)}</td>
+                        <td className="td">{it.description}<div className="text-xs text-outline">{it.added_by && `${it.added_by} · `}{fmtDate(it.created_at)}</div></td>
+                        <td className="td text-right">{it.quantity}</td>{hasAmounts && <><td className="td text-right">{inr(it.unit_price)}</td>
+                        <td className="td text-right font-medium">{inr(it.amount)}</td></>}
                         <td className="td text-right">{!locked && can("billing.write") && <button className="btn-ghost btn-sm text-error" onClick={() => removeItem(it)} aria-label="Remove charge">✕</button>}</td>
                       </tr>
                     ))}
@@ -133,7 +134,7 @@ export default function BillDetail() {
             )}
           </section>
 
-          <section className="card">
+          {hasAmounts && <section className="card">
             <div className="border-b px-4 py-3"><h2 className="font-title text-title-lg">Payments</h2></div>
             {d.payments.length === 0 ? <p className="px-4 py-6 text-center text-sm text-outline">No payments recorded.</p> : (
               <ul className="divide-y">{d.payments.map((p: any) => (
@@ -153,10 +154,10 @@ export default function BillDetail() {
                 </div>
               </form>
             )}
-          </section>
+          </section>}
         </div>
 
-        <aside className="card h-fit p-5 lg:sticky lg:top-6">
+        {hasAmounts ? <aside className="card h-fit p-5 lg:sticky lg:top-6">
           <h2 className="mb-4 font-title text-title-lg">Summary</h2>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal</dt><dd>{inr(b.subtotal)}</dd></div>
@@ -174,7 +175,7 @@ export default function BillDetail() {
             </div>
           )}
           {b.admission_id && <p className="mt-4 text-xs text-on-surface-variant">Admitted {fmtDateTime(b.admitted_at)} · {b.ward_name} / {b.bed_number}{b.discharged_at && <> · Discharged {fmtDateTime(b.discharged_at)}</>}</p>}
-        </aside>
+        </aside> : <aside className="card h-fit p-5"><h2 className="font-title text-title-lg">Billing access</h2><p className="mt-2 text-sm text-on-surface-variant">Financial totals and payment details are restricted to billing staff.</p></aside>}
       </div>
       {dialog}
     </Guard>

@@ -189,6 +189,19 @@ CREATE TABLE IF NOT EXISTS discharges (
   discharged_by   INT REFERENCES users(id)
 );
 
+CREATE TABLE IF NOT EXISTS discharge_drafts (
+  admission_id    INT PRIMARY KEY REFERENCES admissions(id),
+  diagnosis       TEXT NOT NULL,
+  summary         TEXT NOT NULL,
+  advice          TEXT,
+  follow_up_date  DATE,
+  follow_up_notes TEXT,
+  final_status    TEXT NOT NULL DEFAULT 'Recovered'
+                  CHECK (final_status IN ('Recovered','Improved','Referred','LAMA','Deceased')),
+  written_by      INT REFERENCES users(id),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 -- Configurable sample charge rates
 CREATE TABLE IF NOT EXISTS charge_rates (
   id       SERIAL PRIMARY KEY,

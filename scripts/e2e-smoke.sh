@@ -36,7 +36,8 @@ echo "   allocate same bed to other: $(j rec POST /api/admissions "{\"patient_id
 echo "   admit same patient again: $(j rec POST /api/admissions "{\"patient_id\":$PID,\"doctor_id\":1,\"bed_id\":1,\"reason\":\"test test\"}")"
 echo "   nurse set occupied bed to Available: $(j nur PATCH /api/beds/$BED '{"status":"Available"}')"
 # 6 bill
-echo "   discharge empty bill: $(j doc POST /api/admissions/$ADID/discharge '{"diagnosis":"Viral","summary":"Recovered well"}')"
+echo "   doctor saves discharge draft: $(j doc PUT /api/admissions/$ADID/discharge-summary '{"diagnosis":"Viral","summary":"Recovered well"}')"
+echo "   doctor cannot finalise: $(code doc POST /api/admissions/$ADID/discharge '{"bed_after":"Available"}')"
 echo "6. bed charges: $(j bil POST /api/bills/$BILL/bed-charges)"
 echo "   lab adds Lab: $(code lab POST /api/bills/$BILL/items '{"category":"Lab","description":"CBC","quantity":1,"unit_price":400}')  lab adds Pharmacy: $(j lab POST /api/bills/$BILL/items '{"category":"Pharmacy","description":"x","quantity":1,"unit_price":1}')"
 j bil POST /api/bills/$BILL/items '{"category":"Pharmacy","description":"IV fluids","quantity":2,"unit_price":120}' >/dev/null
@@ -45,21 +46,26 @@ echo "   overpay: $(j bil POST /api/bills/$BILL/payments '{"amount":999999,"mode
 echo "   UPI w/o ref: $(j bil POST /api/bills/$BILL/payments '{"amount":100,"mode":"UPI"}')"
 j bil POST /api/bills/$BILL/payments '{"amount":500,"mode":"Cash"}' > /dev/null
 # 7 discharge blocked
-echo "7. discharge with dues (doctor): $(j doc POST /api/admissions/$ADID/discharge '{"diagnosis":"Viral fever","summary":"Recovered well"}')"
-echo "   doctor tries override: $(j doc POST /api/admissions/$ADID/discharge '{"diagnosis":"Viral fever","summary":"Recovered well","override":true,"override_reason":"insurance pending"}')"
+echo "7. reception discharge with dues: $(j rec POST /api/admissions/$ADID/discharge '{"bed_after":"Available"}')"
+echo "   reception clinical fields: $(j rec POST /api/admissions/$ADID/discharge '{"diagnosis":"Viral fever","summary":"Recovered well"}')"
+echo "   reception tries override: $(code rec POST /api/admissions/$ADID/discharge '{"override":true,"override_reason":"insurance pending"}')"
+echo "   doctor tries finalise with override: $(code doc POST /api/admissions/$ADID/discharge '{"override":true,"override_reason":"insurance pending"}')"
 BAL=$(j bil GET /api/bills/$BILL | python3 -c 'import sys,json;print(json.load(sys.stdin)["bill"]["balance"])')
 echo "   settle $BAL: $(j bil POST /api/bills/$BILL/payments "{\"amount\":$BAL,\"mode\":\"Card\",\"reference\":\"TXN1\"}" | head -c 300)"
-echo "   discharge: $(j doc POST /api/admissions/$ADID/discharge '{"diagnosis":"Viral fever","summary":"Recovered well","follow_up_date":"'$D'"}' | head -c 200)"
+echo "   discharge: $(j rec POST /api/admissions/$ADID/discharge '{"bed_after":"Available"}' | head -c 200)"
 # 8 bed released
 echo "8. admission: $(j rec GET /api/admissions/$ADID | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d["admission"]["status"], d["admission"]["bed_status"])')"
 echo "   edit finalised bill: $(j bil POST /api/bills/$BILL/items '{"category":"Other","description":"late","quantity":1,"unit_price":1}')"
-echo "   discharge twice: $(j doc POST /api/admissions/$ADID/discharge '{"diagnosis":"Viral fever","summary":"Recovered well"}')"
+echo "   discharge twice: $(j rec POST /api/admissions/$ADID/discharge '{"bed_after":"Available"}')"
 # override path on seeded admission (id 1)
 echo "OVR: admin override short reason: $(j adm POST /api/admissions/1/discharge '{"diagnosis":"Angina","summary":"Stable now","override":true,"override_reason":"short"}')"
 echo "OVR: admin override ok: $(j adm POST /api/admissions/1/discharge '{"diagnosis":"Angina","summary":"Stable now","override":true,"override_reason":"TPA insurance approval pending"}' | head -c 150)"
 echo "audit override: $(j adm GET '/api/audit?action=DISCHARGE_OVERRIDE' | head -c 200)"
 echo "dashboard: $(j rec GET /api/dashboard | python3 -c 'import sys,json;print(json.load(sys.stdin)["stats"])')"
 echo "RBAC: nurse billing $(code nur GET /api/bills) lab appts $(code lab GET /api/appointments) rec users $(code rec GET /api/users) billing admit $(code bil POST /api/admissions '{}')"
+echo "RBAC: lab patient portal account $(code lab GET /api/patients/$PID/portal) reception portal account $(code rec GET /api/patients/$PID/portal)"
+echo "RBAC: lab bill excludes totals $(j lab GET /api/bills/$BILL | python3 -c 'import sys,json;d=json.load(sys.stdin);ok="total" not in d["bill"] and "payments" not in d and all("amount" not in x for x in d["items"]);print("PASS" if ok else "FAIL")')"
+echo "RBAC: lab patient profile omits unavailable sections $(j lab GET /api/patients/$PID | python3 -c 'import sys,json;d=json.load(sys.stdin);ok=set(d)=={"patient","bills"} and "address" not in d["patient"];print("PASS" if ok else "FAIL")')"
 
 # Patient portal smoke checks
 echo "portal wrong password: $(curl -s -o /tmp/portal_wrong.json -w '%{http_code}' -c /tmp/patient -b /tmp/patient -H 'Content-Type: application/json' -X POST $B/api/portal/auth/login -d '{"email":"rahul.verma@patient.demo","password":"wrong"}'; cat /tmp/portal_wrong.json)"

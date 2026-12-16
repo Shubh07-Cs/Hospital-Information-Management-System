@@ -1,20 +1,27 @@
 import { route, ok, body, audit } from "@/lib/api";
 import { query, tx } from "@/lib/db";
 import { doctorSchema } from "@/lib/validators";
+import { can } from "@/lib/permissions";
+import { doctorForRole } from "@/lib/redact";
 
-export const GET = route("doctors.view", async (req) => {
+export const GET = route("doctors.view", async (req, { user }) => {
   const url = new URL(req.url);
   const dep = Number(url.searchParams.get("departmentId")) || null;
   const activeOnly = url.searchParams.get("active") === "true";
-  const rows = await query(
-    `SELECT d.*, dp.name AS department, u.email AS user_email,
+  const rows = await query<any>(
+    `SELECT d.id,d.name,d.department_id,d.speciality,d.consultation_fee,d.available_days,
+            d.slot_minutes,d.active,
+            ${can(user.role, "staff.contacts") ? "d.phone," : ""}
+            ${user.role === "ADMIN" ? "d.user_id,u.email AS user_email," : ""}
+            dp.name AS department,
             to_char(d.slot_start,'HH24:MI') AS slot_start, to_char(d.slot_end,'HH24:MI') AS slot_end
-       FROM doctors d JOIN departments dp ON dp.id=d.department_id LEFT JOIN users u ON u.id=d.user_id
+       FROM doctors d JOIN departments dp ON dp.id=d.department_id
+       ${user.role === "ADMIN" ? "LEFT JOIN users u ON u.id=d.user_id" : ""}
       WHERE ($1::int IS NULL OR d.department_id=$1) AND ($2::bool = false OR d.active)
       ORDER BY d.name`,
     [dep, activeOnly]
   );
-  return ok({ doctors: rows });
+  return ok({ doctors: rows.map((row) => doctorForRole(user.role, row)) });
 });
 
 export const POST = route("doctors.write", async (req, { user }) => {

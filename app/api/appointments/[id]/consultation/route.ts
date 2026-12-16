@@ -2,15 +2,18 @@ import { route, ok, body, idParam, ApiError, audit } from "@/lib/api";
 import { one, query, tx } from "@/lib/db";
 import { consultationSchema } from "@/lib/validators";
 import { recalcBill, defaultTaxPercent } from "@/lib/billing";
+import { can, canSeeDiagnosis } from "@/lib/permissions";
 
 export const GET = route<{ id: string }>("appointments.view", async (_req, { params, user }) => {
   const id = idParam(params.id);
   const a = await one<any>("SELECT doctor_id FROM appointments WHERE id=$1", [id]);
   if (!a) throw new ApiError(404, "Appointment not found");
   if (user.role === "DOCTOR" && a.doctor_id !== user.doctorId) throw new ApiError(403, "This appointment is assigned to another doctor");
-  const consultation = await one<any>("SELECT * FROM consultations WHERE appointment_id=$1", [id]);
+  const consultation = await one<any>(
+    `SELECT id,appointment_id,patient_id,doctor_id,symptoms,${canSeeDiagnosis(user.role) ? "diagnosis," : ""}${can(user.role, "clinical.notes") ? "notes," : ""}advice,created_at,updated_at
+       FROM consultations WHERE appointment_id=$1`, [id]);
   const prescription = consultation
-    ? await query("SELECT * FROM prescription_items WHERE consultation_id=$1 ORDER BY id", [consultation.id])
+    ? await query("SELECT id,consultation_id,medicine,dosage,frequency,duration,instructions FROM prescription_items WHERE consultation_id=$1 ORDER BY id", [consultation.id])
     : [];
   return ok({ consultation, prescription });
 });

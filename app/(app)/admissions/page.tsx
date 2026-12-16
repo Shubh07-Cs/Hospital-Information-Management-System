@@ -110,7 +110,7 @@ function Inner() {
         {err ? <div className="p-4"><ErrorBox message={err} onRetry={load} /></div> : !rows ? <Loading /> : rows.length === 0 ? <Empty title="No admissions found" /> : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y">
-              <thead className="bg-surface-container-low"><tr><th className="th">IPD No.</th><th className="th">Patient</th><th className="th">Ward / Bed</th><th className="th">Doctor</th><th className="th">Admitted</th><th className="th">Status</th><th className="th text-right">Balance</th><th className="th" /></tr></thead>
+              <thead className="bg-surface-container-low"><tr><th className="th">IPD No.</th><th className="th">Patient</th><th className="th">Ward / Bed</th><th className="th">Doctor</th><th className="th">Admitted</th><th className="th">Status</th>{can("billing.amounts") && <th className="th text-right">Balance</th>}<th className="th" /></tr></thead>
               <tbody className="divide-y">
                 {rows.map((a) => (
                   <tr key={a.id} className="hover:bg-surface-container-low">
@@ -120,7 +120,7 @@ function Inner() {
                     <td className="td">{a.doctor_name}<div className="text-xs text-on-surface-variant">{a.department}</div></td>
                     <td className="td whitespace-nowrap">{fmtDateTime(a.admitted_at)}</td>
                     <td className="td"><Badge value={a.status} /></td>
-                    <td className={`td text-right font-medium ${a.balance > 0 ? "text-error" : ""}`}>{a.bill_id ? inr(a.balance) : "—"}</td>
+                    {can("billing.amounts") && <td className={`td text-right font-medium ${a.balance > 0 ? "text-error" : ""}`}>{a.bill_id ? inr(a.balance) : "—"}</td>}
                     <td className="td text-right"><Link href={`/admissions/${a.id}`} className="btn-secondary btn-sm">Open</Link></td>
                   </tr>
                 ))}

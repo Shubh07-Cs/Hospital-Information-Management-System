@@ -34,10 +34,11 @@ export default function Dashboard() {
             <StatCard label="Occupied beds" icon="bed" value={s.occupied_beds} sub={`of ${s.total_beds} • ${s.total_beds ? Math.round((s.occupied_beds / s.total_beds) * 100) : 0}%`} href={can("beds.view") ? "/beds?status=Occupied" : undefined} />
             <StatCard label="Available beds" icon="event_available" value={s.available_beds} tone="success" href={can("beds.view") ? "/beds?status=Available" : undefined} />
             <StatCard label="Inpatients" icon="personal_injury" value={s.active_admissions} href={can("admissions.view") ? "/admissions" : undefined} />
-            <StatCard label="Pending dues" icon="account_balance_wallet" value={compactINR(Number(s.pending_dues))} sub={`${s.pending_bills} bill(s)`} tone={Number(s.pending_dues) > 0 ? "warning" : "default"} href={can("billing.view") ? "/billing?status=pending" : undefined} />
+            {can("billing.amounts") && <StatCard label="Pending dues" icon="account_balance_wallet" value={compactINR(Number(s.pending_dues))} sub={`${s.pending_bills} bill(s)`} tone={Number(s.pending_dues) > 0 ? "warning" : "default"} href="/billing?status=pending" />}
           </section>
 
           <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {can("appointments.view") && (
             <div className="card overflow-hidden lg:col-span-7">
               <header className="flex items-center justify-between border-b px-4 py-3">
                 <h2 className="font-title text-title-lg">Today&apos;s appointments</h2>
@@ -55,8 +56,9 @@ export default function Dashboard() {
                     </Link>
                   ))}
                 </div>
-              )}
+                )}
             </div>
+            )}
 
             <div className="flex flex-col gap-6 lg:col-span-5">
               <article className="card flex flex-col gap-3 p-5">
@@ -77,7 +79,7 @@ export default function Dashboard() {
                 })}
               </article>
 
-              {can("billing.view") && (
+              {can("billing.amounts") && (
                 <article className="card overflow-hidden">
                   <header className="flex items-center justify-between border-b px-4 py-3">
                     <h2 className="font-title text-title-lg">Top pending dues</h2>

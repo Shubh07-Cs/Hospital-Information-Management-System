@@ -12,7 +12,7 @@ export default function BillPrint() {
   const [hospital, setHospital] = useState("Mercy Care Hospital");
   const [err, setErr] = useState("");
   useEffect(() => {
-    api(`/api/bills/${id}`).then(setD).catch((e) => setErr(e.message));
+    api(`/api/bills/${id}?print=true`).then(setD).catch((e) => setErr(e.message));
     api("/api/settings").then((r) => r.settings.hospital_name && setHospital(r.settings.hospital_name)).catch(() => {});
   }, [id]);
 

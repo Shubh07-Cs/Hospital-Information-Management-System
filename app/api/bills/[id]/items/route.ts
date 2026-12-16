@@ -22,5 +22,7 @@ export const POST = route<{ id: string }>(["billing.write", "billing.lab"], asyn
     await audit(c, user.id, "ADD_ITEM", "bill", id, { item: d.description, amount });
     return { item, totals };
   });
-  return ok(out, 201);
+  return ok(user.role === "LAB"
+    ? { item: { id: out.item.id, category: out.item.category, description: out.item.description, quantity: out.item.quantity, created_at: out.item.created_at } }
+    : out, 201);
 });

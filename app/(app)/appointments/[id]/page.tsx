@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, fieldErrors, fmtDate, fmtDateTime } from "@/lib/client";
 import { Badge, ErrorBox, Field, Loading, PageHeader, Spinner, useConfirm, useToast, Icon } from "@/components/ui";
-import { Guard, useCan } from "@/components/shell";
+import { Guard, useCan, useUser } from "@/components/shell";
 
 type Rx = { medicine: string; dosage: string; frequency: string; duration: string; instructions: string };
 const blankRx = (): Rx => ({ medicine: "", dosage: "", frequency: "", duration: "", instructions: "" });
@@ -12,6 +12,7 @@ const blankRx = (): Rx => ({ medicine: "", dosage: "", frequency: "", duration: 
 export default function Consultation() {
   const { id } = useParams<{ id: string }>();
   const can = useCan();
+  const user = useUser();
   const toast = useToast();
   const { confirm, dialog } = useConfirm();
   const [a, setA] = useState<any>(null);
@@ -94,8 +95,8 @@ export default function Consultation() {
           <fieldset disabled={!editable} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Symptoms / complaints"><textarea rows={3} className="input" value={c.symptoms} onChange={set("symptoms")} /></Field>
-              <Field label="Diagnosis" required error={errors.diagnosis}><textarea rows={3} className={`input ${errors.diagnosis ? "input-error" : ""}`} value={c.diagnosis} onChange={set("diagnosis")} /></Field>
-              <Field label="Clinical notes"><textarea rows={3} className="input" value={c.notes} onChange={set("notes")} /></Field>
+              {["ADMIN", "DOCTOR", "NURSE"].includes(user.role) && <Field label="Diagnosis" required error={errors.diagnosis}><textarea rows={3} className={`input ${errors.diagnosis ? "input-error" : ""}`} value={c.diagnosis} onChange={set("diagnosis")} /></Field>}
+              {can("clinical.notes") && <Field label="Clinical notes"><textarea rows={3} className="input" value={c.notes} onChange={set("notes")} /></Field>}
               <Field label="Advice"><textarea rows={3} className="input" value={c.advice} onChange={set("advice")} /></Field>
             </div>
             <div>
@@ -124,7 +125,7 @@ export default function Consultation() {
               <button className="btn-secondary" disabled={!!saving} onClick={() => save(false)}>{saving === "save" && <Spinner />}Save draft</button>
               {!completed && <button className="btn-primary" disabled={!!saving} onClick={() => save(true)}>{saving === "complete" && <Spinner />}Save & complete visit</button>}
             </div>
-          ) : !can("consultation.write") && <p className="mt-4 text-xs text-outline">Read-only: only doctors can record consultations.</p>}
+          ) : !can("consultation.write") && <p className="mt-4 text-xs text-outline">Read-only: only Admins and Doctors can record consultations.</p>}
         </section>
       </div>
       {dialog}

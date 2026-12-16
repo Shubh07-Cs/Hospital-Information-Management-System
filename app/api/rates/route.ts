@@ -3,7 +3,11 @@ import { route, ok, body, audit } from "@/lib/api";
 import { query, tx } from "@/lib/db";
 import { BILL_CATEGORIES } from "@/lib/validators";
 
-export const GET = route(null, async () => ok({ rates: await query("SELECT * FROM charge_rates ORDER BY category, name") }));
+export const GET = route("billing.view", async (_req, { user }) => ok({
+  rates: user.role === "LAB"
+    ? await query("SELECT id,code,name,category,rate,active FROM charge_rates WHERE category='Lab' ORDER BY name")
+    : await query("SELECT * FROM charge_rates ORDER BY category, name"),
+}));
 
 const schema = z.object({
   code: z.string().trim().min(2).max(20).toUpperCase(),

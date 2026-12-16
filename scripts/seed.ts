@@ -21,7 +21,7 @@ async function main() {
   await pool().query(schema);
 
   await tx(async (c) => {
-    await c.query(`TRUNCATE patient_accounts, audit_logs, payments, bill_items, bills, discharges, admissions, prescription_items,
+    await c.query(`TRUNCATE patient_accounts, audit_logs, payments, bill_items, bills, discharge_drafts, discharges, admissions, prescription_items,
       consultations, appointments, beds, wards, doctors, departments, patients, users, charge_rates, settings
       RESTART IDENTITY CASCADE`);
     await c.query("ALTER SEQUENCE uhid_seq RESTART 1001; ALTER SEQUENCE admission_seq RESTART 1; ALTER SEQUENCE bill_seq RESTART 1;");

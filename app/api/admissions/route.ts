@@ -2,6 +2,8 @@ import { route, ok, body, ApiError, audit } from "@/lib/api";
 import { query, tx } from "@/lib/db";
 import { admissionSchema } from "@/lib/validators";
 import { defaultTaxPercent } from "@/lib/billing";
+import { can } from "@/lib/permissions";
+import { admissionForRole } from "@/lib/redact";
 
 export const GET = route("admissions.view", async (req, { user }) => {
   const url = new URL(req.url);
@@ -11,18 +13,20 @@ export const GET = route("admissions.view", async (req, { user }) => {
   let extra = "";
   if (q) { params.push(`%${q}%`); extra += ` AND (lower(p.full_name) LIKE $2 OR lower(p.uhid) LIKE $2 OR lower(ad.admission_no) LIKE $2)`; }
   if (user.role === "DOCTOR") { params.push(user.doctorId ?? -1); extra += ` AND ad.doctor_id=$${params.length}`; }
-  const rows = await query(
-    `SELECT ad.id, ad.admission_no, ad.admitted_at, ad.discharged_at, ad.status, ad.reason,
+  const rows = await query<any>(
+    `SELECT ad.id,ad.admission_no,ad.admitted_at,ad.discharged_at,ad.status,
+            ${can(user.role, "clinical.view") ? "ad.reason," : ""}
             p.id AS patient_id, p.full_name AS patient_name, p.uhid, d.name AS doctor_name, dp.name AS department,
-            w.name AS ward_name, b.bed_number, bl.id AS bill_id, bl.balance, bl.payment_status
+            w.name AS ward_name,b.bed_number
+            ${can(user.role, "billing.amounts") ? ",bl.id AS bill_id,bl.balance,bl.payment_status" : ""}
        FROM admissions ad JOIN patients p ON p.id=ad.patient_id JOIN doctors d ON d.id=ad.doctor_id
        JOIN departments dp ON dp.id=ad.department_id JOIN beds b ON b.id=ad.bed_id JOIN wards w ON w.id=b.ward_id
-       LEFT JOIN bills bl ON bl.admission_id=ad.id
+       ${can(user.role, "billing.amounts") ? "LEFT JOIN bills bl ON bl.admission_id=ad.id" : ""}
       WHERE ($1::text IS NULL OR ad.status=$1) ${extra}
       ORDER BY ad.status='Admitted' DESC, ad.admitted_at DESC LIMIT 300`,
     params
   );
-  return ok({ admissions: rows });
+  return ok({ admissions: rows.map((row) => admissionForRole(user.role, row)) });
 });
 
 export const POST = route("admissions.write", async (req, { user }) => {
